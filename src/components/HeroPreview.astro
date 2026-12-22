@@ -81,7 +81,7 @@ const budgetBars = [
           data-federal-color={row.federalColor}
         >
           <span class="font-medium text-ink">{row.domaine}</span>
-          <span class="inline-flex items-center gap-2 text-xs font-semibold text-ink">
+          <span data-mini-status class="inline-flex items-center gap-2 text-xs font-semibold text-ink">
             <span data-mini-dot class={`w-2.5 h-2.5 rounded-full ${row.actuelColor}`} aria-hidden="true"></span>
             <span data-mini-label>{row.actuel}</span>
           </span>
@@ -108,7 +108,7 @@ const budgetBars = [
             <span class="font-bold text-ink">{b.value} <span class="font-normal text-ink-subtle">{b.unit}</span></span>
           </div>
           <div class="h-2.5 w-full bg-surface-soft rounded-full overflow-hidden">
-            <div class="h-full rounded-full" style={`width: ${b.width}%; background-color: ${b.color};`}></div>
+            <div data-motion-bar class="h-full rounded-full origin-left" style={`width: ${b.width}%; background-color: ${b.color};`}></div>
           </div>
         </div>
       ))}
@@ -123,6 +123,8 @@ const budgetBars = [
 </div>
 
 <script>
+  import { animateHeroBars, animateHeroStatusSwap } from '../scripts/motion-enhancements';
+
   const root = document.querySelector<HTMLElement>('[data-hero-preview]');
   if (root) {
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-preview-tab]'));
@@ -138,6 +140,9 @@ const budgetBars = [
         panels.forEach((p) => {
           p.hidden = p.dataset.previewPanel !== target;
         });
+        if (target === 'budgets') {
+          animateHeroBars(root);
+        }
       });
     });
 
@@ -159,6 +164,7 @@ const budgetBars = [
           dot.className = `w-2.5 h-2.5 rounded-full ${federal ? row.dataset.federalColor : row.dataset.actuelColor}`;
         }
       });
+      animateHeroStatusSwap(root);
     });
   }
 </script>

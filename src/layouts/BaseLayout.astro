@@ -166,6 +166,12 @@ function isActive(href: string): boolean {
           ))}
         </div>
       </nav>
+      <div
+        id="reading-progress"
+        aria-hidden="true"
+        class="h-[2px] w-full bg-forest origin-left"
+        style="transform: scaleX(0);"
+      ></div>
     </header>
 
     <main id="main-content" class="flex-1" data-pagefind-body>
@@ -212,6 +218,8 @@ function isActive(href: string): boolean {
     <SearchModal />
 
     <script>
+      import { initAtlasMotion } from '../scripts/motion-enhancements';
+
       const toggle = document.getElementById('mobile-menu-toggle');
       const panel = document.getElementById('mobile-nav-panel');
       toggle?.addEventListener('click', () => {
@@ -221,6 +229,8 @@ function isActive(href: string): boolean {
         toggle.setAttribute('aria-expanded', String(isHidden));
         toggle.setAttribute('aria-label', isHidden ? 'Fermer le menu de navigation' : 'Ouvrir le menu de navigation');
       });
+
+      initAtlasMotion();
     </script>
   </body>
 </html>

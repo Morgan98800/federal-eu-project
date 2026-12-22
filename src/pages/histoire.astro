@@ -51,7 +51,7 @@ import { TIMELINE_EVENTS } from '../data/timeline';
             class="absolute -left-[33px] sm:-left-[41px] top-5 w-4 h-4 rounded-full bg-forest border-4 border-paper"
             aria-hidden="true"
           ></span>
-          <article class="card-paper p-5 sm:p-6 space-y-2.5 max-w-3xl">
+          <article class="card-paper p-5 sm:p-6 space-y-2.5 max-w-3xl" data-motion-reveal>
             <div class="flex flex-wrap items-center justify-between gap-2">
               <time class="text-sm font-bold text-forest">{ev.date}</time>
               <EpistemicBadge code={ev.etiquette} compact />

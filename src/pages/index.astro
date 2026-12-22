@@ -82,7 +82,7 @@ const jsonLd = {
       <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
         <div class="py-3 md:py-0 md:pr-6 space-y-1">
           <div class="flex items-baseline justify-between gap-2">
-            <span class="font-editorial text-3xl font-semibold text-forest">1,26&nbsp;%</span>
+            <span class="font-editorial text-3xl font-semibold text-forest" data-motion-count="1.26" data-motion-decimals="2" data-motion-suffix=" %">1,26&nbsp;%</span>
             <EpistemicBadge code="P" compact />
           </div>
           <p class="text-sm font-semibold text-ink">du RNB proposé pour 2028–2034</p>
@@ -91,7 +91,7 @@ const jsonLd = {
 
         <div class="py-3 md:py-0 md:px-6 space-y-1">
           <div class="flex items-baseline justify-between gap-2">
-            <span class="font-editorial text-3xl font-semibold text-forest">49&nbsp;%</span>
+            <span class="font-editorial text-3xl font-semibold text-forest" data-motion-count="49" data-motion-decimals="0" data-motion-suffix=" %">49&nbsp;%</span>
             <EpistemicBadge code="F" compact />
           </div>
           <p class="text-sm font-semibold text-ink">confiance dans l’UE (automne 2026)</p>
@@ -100,7 +100,7 @@ const jsonLd = {
 
         <div class="py-3 md:py-0 md:pl-6 space-y-1">
           <div class="flex items-baseline justify-between gap-2">
-            <span class="font-editorial text-3xl font-semibold text-forest">21</span>
+            <span class="font-editorial text-3xl font-semibold text-forest" data-motion-count="21" data-motion-decimals="0">21</span>
             <EpistemicBadge code="F" compact />
           </div>
           <p class="text-sm font-semibold text-ink">pays dans la zone euro (2026)</p>
@@ -121,7 +121,7 @@ const jsonLd = {
       </a>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 editorial-rule pt-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 editorial-rule pt-6" data-motion-stagger>
       <div class="space-y-1.5">
         <p class="text-xs font-semibold text-eu-data">1. Aujourd’hui, un mélange</p>
         <p class="text-sm text-ink leading-relaxed">
@@ -149,7 +149,7 @@ const jsonLd = {
       <h2 id="explorer-guide" class="font-editorial text-2xl sm:text-3xl font-semibold text-ink mb-5">
         Explorer le guide
       </h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5" data-motion-stagger>
         {doors.map((d) => (
           <a
             href={d.href}
