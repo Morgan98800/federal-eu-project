@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EpistemicBadge from '../components/EpistemicBadge.astro';
+import { TIMELINE_EVENTS } from '../data/timeline';
+---
+
+<BaseLayout
+  title="Histoire de l’idée fédérale (1941–2026) — Atlas civique"
+  description="Frise chronologique sourcée de l’Europe fédérale : du Manifeste de Ventotene (1941) au report du sommet budgétaire 2028–2034 en décembre 2026."
+>
+  <div class="container-atlas py-10 sm:py-14 space-y-8">
+    <header class="max-w-3xl space-y-4">
+      <h1 class="font-editorial text-3xl sm:text-5xl font-semibold text-ink">
+        De Ventotene à 2026 : une histoire en 15 dates
+      </h1>
+      <p class="text-lg text-ink-muted leading-relaxed">
+        L’idée d’une fédération européenne revient à chaque crise depuis plus de quatre-vingts ans, entre avancées institutionnelles et blocages politiques.
+      </p>
+    </header>
+
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrer la frise par période">
+      {[
+        { id: 'all', label: 'Toute la frise (15)' },
+        { id: '1941-1989', label: '1941–1989' },
+        { id: '1990-2020', label: '1990–2020' },
+        { id: '2021-2026', label: '2021–2026' },
+      ].map((p, i) => (
+        <button
+          type="button"
+          data-period-btn={p.id}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+          class={`min-h-[42px] px-4 rounded-full text-sm font-semibold border cursor-pointer transition-colors ${
+            i === 0
+              ? 'bg-forest text-white border-forest'
+              : 'bg-surface text-ink border-border hover:border-forest'
+          }`}
+        >
+          {p.label}
+        </button>
+      ))}
+    </div>
+
+    <ol class="relative border-l-2 border-border-strong ml-3 sm:ml-6 space-y-6 pl-6 sm:pl-8" id="timeline-list">
+      {TIMELINE_EVENTS.map((ev) => (
+        <li
+          class="relative"
+          data-timeline-item
+          data-period={ev.period}
+        >
+          <span
+            class="absolute -left-[33px] sm:-left-[41px] top-5 w-4 h-4 rounded-full bg-forest border-4 border-paper"
+            aria-hidden="true"
+          ></span>
+          <article class="card-paper p-5 sm:p-6 space-y-2.5 max-w-3xl">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <time class="text-sm font-bold text-forest">{ev.date}</time>
+              <EpistemicBadge code={ev.etiquette} compact />
+            </div>
+            <h2 class="font-editorial text-xl sm:text-2xl font-semibold text-ink">{ev.title}</h2>
+            <p class="text-sm sm:text-base text-ink-muted leading-relaxed">{ev.summary}</p>
+            <p class="text-xs text-ink-subtle pt-1">Source : {ev.source}</p>
+          </article>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <script>
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-period-btn]'));
+    const items = Array.from(document.querySelectorAll<HTMLElement>('[data-timeline-item]'));
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const period = btn.dataset.periodBtn || 'all';
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.className = active
+            ? 'min-h-[42px] px-4 rounded-full text-sm font-semibold border cursor-pointer transition-colors bg-forest text-white border-forest'
+            : 'min-h-[42px] px-4 rounded-full text-sm font-semibold border cursor-pointer transition-colors bg-surface text-ink border-border hover:border-forest';
+        });
+        items.forEach((item) => {
+          item.hidden = !(period === 'all' || item.dataset.period === period);
+        });
+      });
+    });
+  </script>
+</BaseLayout>

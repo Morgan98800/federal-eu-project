@@ -1,0 +1,286 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EpistemicBadge from '../../components/EpistemicBadge.astro';
+import { getCollection } from 'astro:content';
+import { FAQ_THEMES, withBase } from '../../utils/labels';
+
+const faqs = (await getCollection('faq')).sort((a, b) => a.data.ordre - b.data.ordre);
+
+const essentialSlugs = [
+  'cest-quoi-une-europe-federale',
+  'lue-est-elle-deja-federale',
+  'ou-en-est-le-budget-2028-2034',
+  'existe-t-il-une-armee-europeenne',
+  'faudra-t-il-parler-anglais',
+  'comment-change-t-on-les-traites',
+];
+const essentialFaqs = essentialSlugs
+  .map((s) => faqs.find((f) => f.id === s))
+  .filter((f): f is NonNullable<typeof f> => Boolean(f));
+
+const groupedByTheme = FAQ_THEMES.map((t) => ({
+  ...t,
+  items: faqs.filter((f) => f.data.theme === t.id),
+})).filter((g) => g.items.length > 0);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  inLanguage: 'fr-FR',
+  mainEntity: faqs.slice(0, 20).map((f) => ({
+    '@type': 'Question',
+    name: f.data.question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: f.data.reponse_courte,
+    },
+  })),
+};
+---
+
+<BaseLayout
+  title={`FAQ (${faqs.length} questions) — Atlas civique`}
+  description="52 questions courtes, sourcées et étiquetées Fait / Proposition / Débat sur l’Europe fédérale, avec recherche hors ligne instantanée."
+  jsonLd={jsonLd}
+>
+  <div class="container-atlas py-8 sm:py-12 space-y-8">
+    <header class="max-w-3xl space-y-3">
+      <h1 class="font-editorial text-3xl sm:text-5xl font-semibold text-ink">
+        Foire aux questions ({faqs.length})
+      </h1>
+      <p class="text-base sm:text-lg text-ink-muted leading-relaxed">
+        Cliquez sur une question pour lire la réponse courte, ou tapez un mot-clé pour filtrer instantanément hors ligne.
+      </p>
+    </header>
+
+    <!-- Barre de recherche & filtres -->
+    <section class="card-paper p-4 sm:p-5 space-y-3.5" aria-label="Filtrer et rechercher dans la FAQ">
+      <div class="flex flex-col sm:flex-row gap-3">
+        <div class="relative flex-1">
+          <label for="faq-filter-input" class="sr-only">Filtrer les questions par mot-clé</label>
+          <input
+            id="faq-filter-input"
+            type="search"
+            placeholder="Filtrer (ex. veto, budget, SAFE, langues, Draghi, sortir)…"
+            class="w-full min-h-[44px] pl-10 pr-4 rounded-lg border border-border-strong bg-paper text-ink placeholder:text-ink-subtle focus:border-forest focus:bg-surface"
+          />
+          <svg class="w-4 h-4 text-forest absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+        </div>
+
+        <select
+          id="faq-etiquette-select"
+          aria-label="Filtrer par étiquette"
+          class="min-h-[44px] px-3 rounded-lg border border-border-strong bg-paper text-sm text-ink focus:border-forest"
+        >
+          <option value="all">Toutes les étiquettes</option>
+          <option value="F">Fait établi</option>
+          <option value="P">Proposition</option>
+          <option value="D">Débat</option>
+        </select>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filtrer par thème">
+        <button
+          type="button"
+          data-theme-btn="all"
+          aria-pressed="true"
+          class="min-h-[36px] px-3 rounded-full text-xs sm:text-sm font-semibold border cursor-pointer bg-forest text-white border-forest"
+        >
+          Tous ({faqs.length})
+        </button>
+        {groupedByTheme.map((g) => (
+          <button
+            type="button"
+            data-theme-btn={g.id}
+            aria-pressed="false"
+            class="min-h-[36px] px-3 rounded-full text-xs sm:text-sm font-medium border cursor-pointer bg-surface text-ink border-border hover:border-forest"
+          >
+            {g.label} ({g.items.length})
+          </button>
+        ))}
+      </div>
+
+      <p id="faq-count-status" aria-live="polite" class="text-xs text-ink-muted">
+        {faqs.length} questions indexées par thème.
+      </p>
+    </section>
+
+    <!-- L'essentiel en 6 questions (masqué lors d'un filtre actif) -->
+    <section id="faq-essentials" class="space-y-3" aria-labelledby="essentials-heading">
+      <h2 id="essentials-heading" class="font-editorial text-2xl font-semibold text-ink">
+        Pour commencer : 6 questions essentielles
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {essentialFaqs.map((f) => (
+          <a
+            href={withBase(`/faq/${f.id}/`)}
+            class="card-paper p-4 flex flex-col gap-2 hover:border-forest hover:bg-forest-tint/25 transition-colors"
+          >
+            <EpistemicBadge code={f.data.etiquette} compact />
+            <p class="font-editorial font-semibold text-lg text-ink leading-snug">{f.data.question}</p>
+            <p class="text-xs text-ink-muted line-clamp-2">{f.data.reponse_courte}</p>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <div id="faq-empty" hidden class="card-paper p-5 bg-ochre-tint/60 border-ochre-border space-y-2">
+      <p class="font-semibold text-ink">Aucune question ne correspond à ces critères.</p>
+      <p class="text-sm text-ink-muted">
+        Réinitialisez les filtres ou utilisez la recherche globale (<kbd class="px-1.5 py-0.5 rounded border border-border bg-surface text-xs">Ctrl+K</kbd>).
+      </p>
+      <button type="button" id="faq-reset-btn" class="btn-secondary mt-1">Réinitialiser</button>
+    </div>
+
+    <!-- Index compact en accordéon groupé par thème -->
+    <div class="space-y-6" id="faq-groups">
+      {groupedByTheme.map((group) => (
+        <section class="space-y-2" data-faq-group data-theme={group.id} aria-labelledby={`theme-${group.id}`}>
+          <div class="flex items-baseline justify-between gap-2 px-1">
+            <h2 id={`theme-${group.id}`} class="font-editorial text-xl sm:text-2xl font-semibold text-ink">
+              {group.label}
+            </h2>
+            <span class="text-xs text-ink-subtle" data-group-count>{group.items.length} questions</span>
+          </div>
+
+          <div class="card-paper overflow-hidden">
+            {group.items.map((f) => (
+              <details
+                class="faq-accordion-item group"
+                data-faq-row
+                data-id={f.id}
+                data-theme={f.data.theme}
+                data-etiquette={f.data.etiquette}
+              >
+                <summary class="cursor-pointer px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-surface-soft/50 transition-colors">
+                  <span class="font-medium text-sm sm:text-base text-ink pr-2">{f.data.question}</span>
+                  <span class="flex items-center gap-2.5 shrink-0">
+                    <EpistemicBadge code={f.data.etiquette} compact />
+                    <svg class="w-4 h-4 text-ink-muted faq-accordion-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path d="m6 9 6 6 6-6"></path>
+                    </svg>
+                  </span>
+                </summary>
+                <div class="px-4 sm:px-5 pb-4 pt-1 space-y-2.5 bg-paper/60 border-t border-border/60">
+                  <p class="text-sm text-ink leading-relaxed max-w-3xl">{f.data.reponse_courte}</p>
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="text-ink-subtle">Source : {f.data.source}</span>
+                    <a href={withBase(`/faq/${f.id}/`)} class="font-semibold text-forest hover:underline">
+                      Lire la fiche complète
+                    </a>
+                  </div>
+                </div>
+              </details>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <script>
+    import { searchHybrid } from '../../scripts/search';
+
+    const input = document.getElementById('faq-filter-input') as HTMLInputElement | null;
+    const select = document.getElementById('faq-etiquette-select') as HTMLSelectElement | null;
+    const themeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-btn]'));
+    const groups = Array.from(document.querySelectorAll<HTMLElement>('[data-faq-group]'));
+    const rows = Array.from(document.querySelectorAll<HTMLDetailsElement>('[data-faq-row]'));
+    const essentials = document.getElementById('faq-essentials');
+    const statusEl = document.getElementById('faq-count-status');
+    const emptyEl = document.getElementById('faq-empty');
+    const resetBtn = document.getElementById('faq-reset-btn');
+
+    let selectedTheme = 'all';
+    const params = new URLSearchParams(window.location.search);
+    const paramTheme = params.get('theme');
+    if (paramTheme && themeBtns.some((b) => b.dataset.themeBtn === paramTheme)) {
+      selectedTheme = paramTheme;
+    }
+
+    function updateThemeButtons() {
+      themeBtns.forEach((b) => {
+        const active = b.dataset.themeBtn === selectedTheme;
+        b.setAttribute('aria-pressed', String(active));
+        b.className = active
+          ? 'min-h-[36px] px-3 rounded-full text-xs sm:text-sm font-semibold border cursor-pointer bg-forest text-white border-forest'
+          : 'min-h-[36px] px-3 rounded-full text-xs sm:text-sm font-medium border cursor-pointer bg-surface text-ink border-border hover:border-forest';
+      });
+    }
+
+    async function applyFilters() {
+      const q = input?.value.trim() || '';
+      const ep = select?.value || 'all';
+      const isFiltering = q.length >= 2 || ep !== 'all' || selectedTheme !== 'all';
+
+      if (essentials) essentials.hidden = isFiltering;
+
+      let allowedIds: Set<string> | null = null;
+      if (q.length >= 2) {
+        const { faqHits } = await searchHybrid(q, 52, 0);
+        allowedIds = new Set(faqHits.map((h) => h.id));
+      }
+
+      let visibleTotal = 0;
+      groups.forEach((group) => {
+        const groupRows = Array.from(group.querySelectorAll<HTMLDetailsElement>('[data-faq-row]'));
+        let groupVisible = 0;
+        groupRows.forEach((row) => {
+          const id = row.dataset.id || '';
+          const theme = row.dataset.theme || '';
+          const etq = row.dataset.etiquette || '';
+          const matchTheme = selectedTheme === 'all' || theme === selectedTheme;
+          const matchEp = ep === 'all' || etq.includes(ep);
+          const matchQuery = !allowedIds || allowedIds.has(id);
+          const show = matchTheme && matchEp && matchQuery;
+          row.hidden = !show;
+          if (show && q.length >= 2) row.open = true;
+          else if (!isFiltering) row.open = false;
+          if (show) {
+            groupVisible += 1;
+            visibleTotal += 1;
+          }
+        });
+        group.hidden = groupVisible === 0;
+        const countEl = group.querySelector('[data-group-count]');
+        if (countEl) countEl.textContent = `${groupVisible} question${groupVisible > 1 ? 's' : ''}`;
+      });
+
+      if (emptyEl) emptyEl.hidden = visibleTotal > 0;
+      if (statusEl) {
+        statusEl.textContent =
+          visibleTotal === 0
+            ? 'Aucune question affichée.'
+            : `${visibleTotal} question${visibleTotal > 1 ? 's' : ''} affichée${visibleTotal > 1 ? 's' : ''}.`;
+      }
+    }
+
+    themeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedTheme = btn.dataset.themeBtn || 'all';
+        updateThemeButtons();
+        applyFilters();
+      });
+    });
+
+    let timer: number | undefined;
+    input?.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(applyFilters, 100);
+    });
+    select?.addEventListener('change', applyFilters);
+    resetBtn?.addEventListener('click', () => {
+      selectedTheme = 'all';
+      if (input) input.value = '';
+      if (select) select.value = 'all';
+      updateThemeButtons();
+      applyFilters();
+    });
+
+    updateThemeButtons();
+    applyFilters();
+  </script>
+</BaseLayout>

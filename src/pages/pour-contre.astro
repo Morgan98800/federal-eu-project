@@ -1,0 +1,118 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import OpinionChart from '../components/viz/OpinionChart.astro';
+import EpistemicBadge from '../components/EpistemicBadge.astro';
+import { FEDERATIONS_DATA } from '../data/federations';
+---
+
+<BaseLayout
+  title="Pour, contre, alternatives et opinion publique — Atlas civique"
+  description="Débat équilibré pour et contre une Europe fédérale, quatre alternatives, graphique D3 des sondages 2026 et comparaison avec six fédérations."
+>
+  <div class="container-atlas py-8 sm:py-12 space-y-10">
+    <header class="max-w-3xl space-y-3">
+      <EpistemicBadge code="D" compact />
+      <h1 class="font-editorial text-3xl sm:text-5xl font-semibold text-ink">
+        Pour, contre et alternatives
+      </h1>
+      <p class="text-base sm:text-lg text-ink-muted leading-relaxed">
+        Deux visions légitimes s’opposent sur la démocratie, la rapidité de décision et la solidarité budgétaire — et quatre voies intermédiaires existent entre les deux.
+      </p>
+    </header>
+
+    <!-- Grand tableau comparatif Pour / Contre (sans empilement lourd) -->
+    <section class="card-paper overflow-hidden grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border" aria-label="Arguments pour et contre">
+      <div class="p-6 space-y-4">
+        <div class="border-l-4 border-forest pl-3.5">
+          <h2 class="font-editorial text-2xl font-semibold text-ink">Les arguments «&nbsp;pour&nbsp;»</h2>
+          <p class="text-xs text-ink-muted mt-0.5">Mario Draghi, majorité du Parlement (2023), UEF, Volt, une partie des libéraux, Verts et sociaux-démocrates.</p>
+        </div>
+        <ul class="space-y-2.5 text-sm text-ink list-disc pl-5">
+          <li><strong>Peser face aux États-Unis et à la Chine</strong> : «&nbsp;Où nous sommes unis, on nous respecte&nbsp;» (Draghi).</li>
+          <li><strong>Décider plus vite</strong> : supprimer le veto d’un seul État sur les sujets stratégiques.</li>
+          <li><strong>Plus de démocratie</strong> : un gouvernement européen responsable devant un Parlement élu.</li>
+          <li><strong>Des moyens crédibles</strong> : un budget d’environ 1&nbsp;% du RNB ne suffit pas pour la défense ou l’industrie.</li>
+        </ul>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="border-l-4 border-ochre pl-3.5">
+          <h2 class="font-editorial text-2xl font-semibold text-ink">Les arguments «&nbsp;contre&nbsp;»</h2>
+          <p class="text-xs text-ink-muted mt-0.5">Souverainistes, une partie des conservateurs et de la gauche radicale, gouvernements «&nbsp;frugaux&nbsp;».</p>
+        </div>
+        <ul class="space-y-2.5 text-sm text-ink list-disc pl-5">
+          <li><strong>Pas de «&nbsp;peuple européen&nbsp;» unique</strong> : la démocratie vit d’abord dans des espaces publics nationaux (langues, médias).</li>
+          <li><strong>Risque d’éloignement</strong> : les «&nbsp;non&nbsp;» français (54,7&nbsp;%) et néerlandais (61,5&nbsp;%) de 2005 restent un signal fort.</li>
+          <li><strong>Petits pays et minorités</strong> : crainte d’être mis en minorité sans droit de veto.</li>
+          <li><strong>Transferts budgétaires contestés</strong> : refus des contribuables des pays contributeurs nets de payer davantage.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 4 alternatives en frise horizontale sobre -->
+    <section class="editorial-rule pt-8 space-y-4" aria-labelledby="alternatives">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="alternatives" class="font-editorial text-2xl font-semibold text-ink">
+          Quatre alternatives au «&nbsp;tout fédéral&nbsp;»
+        </h2>
+        <span class="text-xs text-ink-muted">Draghi parle à Oviedo (2025) de «&nbsp;fédéralisme pragmatique&nbsp;»</span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 text-sm">
+        <div class="border-l-2 border-border-strong pl-3.5 space-y-1">
+          <h3 class="font-semibold text-ink">Europe des nations</h3>
+          <p class="text-ink-muted">Coopérer sans transférer de souveraineté, en gardant le droit de veto.</p>
+        </div>
+        <div class="border-l-2 border-border-strong pl-3.5 space-y-1">
+          <h3 class="font-semibold text-ink">Confédération renforcée</h3>
+          <p class="text-ink-muted">Plus de projets communs, décidés et contrôlés par les États.</p>
+        </div>
+        <div class="border-l-2 border-forest pl-3.5 space-y-1">
+          <h3 class="font-semibold text-ink">Plusieurs vitesses</h3>
+          <p class="text-ink-muted">Coalitions de pays volontaires (Groupe des Douze, Draghi 2025–2026).</p>
+        </div>
+        <div class="border-l-2 border-border-strong pl-3.5 space-y-1">
+          <h3 class="font-semibold text-ink">Statu quo amélioré</h3>
+          <p class="text-ink-muted">Appliquer pleinement Lisbonne et les passerelles sans nouveau traité.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Graphique D3 Opinion publique 2026 -->
+    <div id="opinion" class="scroll-mt-24">
+      <OpinionChart />
+    </div>
+
+    <!-- 6 fédérations comparées -->
+    <section class="space-y-3" aria-labelledby="six-federations">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 id="six-federations" class="font-editorial text-2xl font-semibold text-ink">
+          Six fédérations dans le monde
+        </h2>
+        <span class="text-xs text-ink-muted">Une fédération n’impose pas une langue unique.</span>
+      </div>
+      <div class="table-wrap">
+        <table class="table-atlas">
+          <caption class="sr-only">Comparaison des langues officielles, de l’armée et de l’autonomie dans six fédérations.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Pays</th>
+              <th scope="col">Langues officielles</th>
+              <th scope="col">Armée</th>
+              <th scope="col">Autonomie des États / régions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {FEDERATIONS_DATA.map((row) => (
+              <tr>
+                <th scope="row" class="font-semibold text-ink whitespace-nowrap">{row.pays}</th>
+                <td>{row.langues}</td>
+                <td class="whitespace-nowrap">{row.armee}</td>
+                <td>{row.autonomie}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

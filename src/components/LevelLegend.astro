@@ -1,0 +1,28 @@
+---
+interface Props {
+  mode?: 'actuel' | 'federal';
+}
+const { mode = 'actuel' } = Astro.props;
+---
+
+<ul class="flex flex-wrap items-center gap-3 text-xs sm:text-sm text-ink-muted" aria-label="Légende des quatre niveaux de décision">
+  <li class="inline-flex items-center gap-2">
+    <span class="w-3 h-3 rounded-sm bg-lvl-commune inline-block" aria-hidden="true"></span>
+    <span>Commune</span>
+  </li>
+  <li class="inline-flex items-center gap-2">
+    <span class="w-3 h-3 rounded-sm bg-lvl-region inline-block" aria-hidden="true"></span>
+    <span>Région</span>
+  </li>
+  <li class="inline-flex items-center gap-2">
+    <span class="w-3 h-3 rounded-sm bg-lvl-etat inline-block" aria-hidden="true"></span>
+    <span>État</span>
+  </li>
+  <li class="inline-flex items-center gap-2">
+    <span
+      class={`w-3 h-3 rounded-sm inline-block ${mode === 'federal' ? 'bg-lvl-europe-fed' : 'bg-lvl-europe'}`}
+      aria-hidden="true"
+    ></span>
+    <span>Europe ({mode === 'federal' ? 'modèle fédéral' : 'UE 2026'})</span>
+  </li>
+</ul>

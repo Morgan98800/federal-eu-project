@@ -1,0 +1,28 @@
+---
+interface Props {
+  placeholder?: string;
+  compact?: boolean;
+}
+const {
+  placeholder = 'Posez une question ou tapez un mot-clé (veto, budget, armée, langues)…',
+  compact = false,
+} = Astro.props;
+---
+
+<div class={`w-full ${compact ? 'max-w-xl' : 'max-w-2xl'}`}>
+  <button
+    type="button"
+    data-open-search
+    class="w-full min-h-[52px] px-4 py-3 rounded-xl bg-surface border border-border-strong hover:border-forest text-left flex items-center gap-3 shadow-xs transition-colors cursor-pointer"
+    aria-label="Ouvrir la barre de recherche hors ligne"
+  >
+    <svg class="w-5 h-5 text-forest shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <circle cx="11" cy="11" r="8"></circle>
+      <path d="m21 21-4.3-4.3"></path>
+    </svg>
+    <span class="text-sm sm:text-base text-ink-muted truncate flex-1">{placeholder}</span>
+    <kbd class="hidden sm:inline-flex items-center px-2 py-0.5 text-xs font-medium text-ink-muted bg-surface-soft border border-border rounded">
+      Ctrl K
+    </kbd>
+  </button>
+</div>

@@ -1,0 +1,70 @@
+---
+import EpistemicBadge from './EpistemicBadge.astro';
+import { formatDateFr, FAIT_THEME_MAP } from '../utils/labels';
+
+interface Props {
+  theme: string;
+  etiquette: 'F' | 'P' | 'D';
+  enonce: string;
+  details?: string;
+  source: string;
+  source_url?: string;
+  date_fait: string;
+  verifie_le: string;
+  incertitude?: boolean;
+  note_incertitude?: string;
+  showTheme?: boolean;
+}
+
+const {
+  theme,
+  etiquette,
+  enonce,
+  details,
+  source,
+  source_url,
+  date_fait,
+  verifie_le,
+  incertitude,
+  note_incertitude,
+  showTheme = false,
+} = Astro.props;
+---
+
+<article class="card-paper p-5 flex flex-col gap-3">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <EpistemicBadge code={etiquette} />
+    <div class="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+      {showTheme && (
+        <span class="px-2 py-0.5 rounded bg-surface-soft text-ink font-medium">
+          {FAIT_THEME_MAP[theme] ?? theme}
+        </span>
+      )}
+      <span>Vérifié le {formatDateFr(verifie_le)}</span>
+    </div>
+  </div>
+
+  <p class="font-medium text-ink leading-relaxed max-w-none">{enonce}</p>
+
+  {details && <p class="text-sm text-ink-muted leading-relaxed max-w-none">{details}</p>}
+
+  {incertitude && note_incertitude && (
+    <p class="text-xs text-ep-debat-ink bg-ep-debat-bg border border-ep-debat-border rounded-md px-3 py-2 max-w-none">
+      <strong>Point à vérifier :</strong> {note_incertitude}
+    </p>
+  )}
+
+  <footer class="pt-2 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-ink-muted mt-auto">
+    <span>
+      Source :{' '}
+      {source_url ? (
+        <a href={source_url} target="_blank" rel="noopener noreferrer" class="underline hover:text-forest">
+          {source}
+        </a>
+      ) : (
+        <span class="text-ink">{source}</span>
+      )}
+    </span>
+    <span>Date : {formatDateFr(date_fait)}</span>
+  </footer>
+</article>

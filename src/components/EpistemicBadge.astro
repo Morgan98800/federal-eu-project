@@ -1,0 +1,34 @@
+---
+import type { EpistemicCode } from '../utils/labels';
+import { EPISTEMIC_SHORT } from '../utils/labels';
+
+interface Props {
+  code: EpistemicCode;
+  compact?: boolean;
+}
+
+const { code, compact = false } = Astro.props;
+
+const classMap: Record<EpistemicCode, string> = {
+  F: 'badge-fait',
+  P: 'badge-prop',
+  D: 'badge-debat',
+  'F/P': 'badge-prop',
+  'F/D': 'badge-debat',
+};
+
+const dotMap: Record<EpistemicCode, string> = {
+  F: 'bg-ep-fait-ink',
+  P: 'bg-ep-prop-ink',
+  D: 'bg-ep-debat-ink',
+  'F/P': 'bg-ep-fait-ink',
+  'F/D': 'bg-ep-fait-ink',
+};
+
+const label = EPISTEMIC_SHORT[code];
+---
+
+<span class={`badge-ep ${classMap[code]} ${compact ? 'text-[0.72rem] py-1 px-2' : ''}`}>
+  <span class={`inline-block w-1.5 h-1.5 rounded-full ${dotMap[code]}`} aria-hidden="true"></span>
+  <span>{label}</span>
+</span>

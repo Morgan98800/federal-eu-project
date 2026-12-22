@@ -1,0 +1,167 @@
+---
+import { COMPETENCES_DATA, LEVELS } from '../../data/competences';
+import EpistemicBadge from '../EpistemicBadge.astro';
+
+const changingCount = COMPETENCES_DATA.filter((c) => c.change).length;
+const vetoCount = COMPETENCES_DATA.filter((c) => c.hasVeto2026).length;
+---
+
+<section
+  class="card-paper p-5 sm:p-6 space-y-4"
+  data-competences-viz
+  aria-labelledby="viz-competences-heading"
+>
+  <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+    <div>
+      <h2 id="viz-competences-heading" class="font-editorial text-2xl font-semibold text-ink">
+        Matrice interactive : qui décide quoi&nbsp;?
+      </h2>
+      <p class="text-xs sm:text-sm text-ink-muted mt-0.5">
+        {changingCount} domaines sur {COMPETENCES_DATA.length} évoluent entre 2026 et le modèle fédéral · {vetoCount} droits de veto supprimés.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="segmented-group" role="group" aria-label="Choisir le scénario affiché">
+        <button type="button" data-mode-btn="actuel" aria-pressed="true" class="segmented-btn">
+          UE actuelle (2026)
+        </button>
+        <button type="button" data-mode-btn="federal" aria-pressed="false" class="segmented-btn">
+          Modèle fédéral type
+        </button>
+      </div>
+
+      <div class="segmented-group" role="tablist" aria-label="Vue graphique ou tableau">
+        <button type="button" role="tab" aria-selected="true" data-view-tab="chart" class="segmented-btn">
+          Matrice
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-view-tab="table" class="segmented-btn">
+          Tableau
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div data-viz-status aria-live="polite" class="sr-only"></div>
+
+  <!-- Vue Matrice D3 -->
+  <div data-view-panel="chart" class="space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border text-xs text-ink-muted">
+      <ul class="flex flex-wrap items-center gap-x-4 gap-y-1.5" aria-label="Légende de la matrice">
+        <li class="inline-flex items-center gap-1.5">
+          <span class="font-bold text-ink">●</span> Compétence principale
+        </li>
+        <li class="inline-flex items-center gap-1.5">
+          <span class="font-bold text-ink">○</span> Partagée entre niveaux
+        </li>
+        <li class="inline-flex items-center gap-1.5">
+          <span data-legend-europe-dot class="w-2.5 h-2.5 rounded-xs bg-lvl-europe inline-block" aria-hidden="true"></span>
+          <span data-legend-europe-text>Europe (UE 2026)</span>
+        </li>
+        <li class="inline-flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-xs border-2 border-ochre inline-block" aria-hidden="true"></span>
+          <span>Change entre les 2 scénarios</span>
+        </li>
+      </ul>
+
+      <label class="inline-flex items-center gap-2 text-sm text-ink cursor-pointer">
+        <input type="checkbox" data-only-changes class="w-4 h-4 accent-forest rounded" />
+        <span>Voir uniquement ce qui changerait</span>
+      </label>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div class="lg:col-span-8 min-w-0">
+        <div data-viz-host class="w-full overflow-x-auto"></div>
+      </div>
+
+      <aside
+        class="lg:col-span-4 rounded-xl border border-border bg-paper p-4 space-y-3 lg:sticky lg:top-24"
+        aria-label="Détail du domaine sélectionné"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span data-detail-badge class="badge-ep badge-fait">Fait établi (2026)</span>
+          <span class="text-xs text-ink-subtle">Cliquez une ligne</span>
+        </div>
+
+        <div>
+          <h3 data-detail-title class="font-editorial text-xl font-semibold text-ink">
+            Défense &amp; armée
+          </h3>
+          <p data-detail-article class="text-xs text-ink-muted mt-0.5">
+            Art. 31 et 42(7) TUE · Intergouvernemental / National
+          </p>
+        </div>
+
+        <p data-detail-body class="text-sm text-ink leading-relaxed max-w-none">
+          27 armées nationales. Clause d’assistance mutuelle (art. 42(7)) et prêts SAFE pour des achats communs.
+        </p>
+
+        <!-- Comparateur 2026 vs Modèle fédéral (toujours cohérent) -->
+        <div class="rounded-lg bg-surface border border-border p-3 space-y-2 text-xs">
+          <div>
+            <span class="block text-ink-subtle">Règle de vote en 2026</span>
+            <span data-detail-vote-now class="font-semibold text-ink">Unanimité (droit de veto)</span>
+          </div>
+          <div class="pt-2 border-t border-border">
+            <span class="block text-ink-subtle">Dans un modèle fédéral type</span>
+            <span data-detail-vote-fed class="font-semibold text-forest">Décision fédérale sans veto (proposé)</span>
+          </div>
+        </div>
+
+        <p data-detail-source class="text-xs text-ink-subtle">
+          Source : TUE art. 42(7) ; règlement SAFE 2025
+        </p>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Vue Tableau accessible (onglet OWID) -->
+  <div data-view-panel="table" hidden>
+    <div class="table-wrap">
+      <table class="table-atlas">
+        <caption class="sr-only">
+          Comparaison des niveaux de décision entre l’UE actuelle (2026) et un modèle fédéral type pour 18 domaines.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Domaine</th>
+            <th scope="col">UE actuelle (2026) <EpistemicBadge code="F" compact /></th>
+            <th scope="col">Modèle fédéral type <EpistemicBadge code="P" compact /></th>
+            <th scope="col">Vote 2026 → Fédéral</th>
+          </tr>
+        </thead>
+        <tbody>
+          {COMPETENCES_DATA.map((row) => (
+            <tr>
+              <th scope="row" class="font-semibold text-ink whitespace-normal">{row.domaine}</th>
+              <td>
+                <span class="font-medium text-ink">
+                  {row.actuel.map((l) => LEVELS.find((x) => x.id === l)?.label).join(', ')}
+                </span>
+                <span class="block text-xs text-ink-muted mt-0.5">{row.resumeActuel}</span>
+              </td>
+              <td>
+                <span class="font-medium text-ink">
+                  {row.federal.map((l) => LEVELS.find((x) => x.id === l)?.label).join(', ')}
+                </span>
+                <span class="block text-xs text-ink-muted mt-0.5">{row.resumeFederal}</span>
+              </td>
+              <td class="text-xs text-ink-muted">
+                <span class="block text-ink">{row.voteActuel}</span>
+                <span class="block text-forest font-medium mt-0.5">{row.voteFederal}</span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initCompetencesMatrix } from '../../scripts/viz-competences';
+  document.querySelectorAll<HTMLElement>('[data-competences-viz]').forEach((el) => {
+    initCompetencesMatrix(el);
+  });
+</script>

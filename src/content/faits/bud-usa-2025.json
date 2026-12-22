@@ -1,0 +1,12 @@
+{
+  "theme": "budget",
+  "etiquette": "F",
+  "enonce": "Aux États-Unis, les dépenses fédérales ont atteint 23,1 % du PIB pour l’exercice fiscal 2025.",
+  "details": "Cela représente environ vingt fois la part du budget européen dans le RNB de l’UE. Les séries 2025–2026 homogènes OCDE/FMI pour l’Allemagne, le Canada, la Belgique et l’Inde restent à compléter.",
+  "source": "Congressional Budget Office (CBO)",
+  "source_url": "https://www.cbo.gov/",
+  "date_fait": "2025-10-01",
+  "incertitude": true,
+  "note_incertitude": "Comparaisons homogènes OCDE/FMI 2025–2026 encore manquantes pour Allemagne, Canada, Belgique et Inde.",
+  "verifie_le": "2026-12-22"
+}

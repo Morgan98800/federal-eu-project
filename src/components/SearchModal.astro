@@ -1,0 +1,356 @@
+---
+import { FAQ_THEMES, withBase } from '../utils/labels';
+---
+
+<div
+  id="search-modal-backdrop"
+  class="search-backdrop"
+  hidden
+  aria-hidden="true"
+  role="presentation"
+>
+  <div
+    class="search-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="search-modal-title"
+  >
+    <div class="p-4 border-b border-border flex items-center gap-3">
+      <h2 id="search-modal-title" class="sr-only">Rechercher dans le guide et la FAQ</h2>
+      <svg class="w-5 h-5 text-ink-muted shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <input
+        id="search-modal-input"
+        type="search"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded="false"
+        aria-controls="search-modal-listbox"
+        aria-activedescendant=""
+        autocomplete="off"
+        placeholder="Rechercher une question, un mot-clé (ex. veto, budget, SAFE, Draghi)…"
+        class="w-full min-h-[44px] bg-transparent text-base text-ink placeholder:text-ink-subtle focus:outline-none"
+      />
+      <button
+        type="button"
+        id="search-modal-close"
+        class="min-w-[44px] min-h-[44px] rounded-lg border border-border text-sm font-medium text-ink-muted hover:text-ink hover:bg-surface-soft cursor-pointer"
+        aria-label="Fermer la recherche"
+      >
+        Échap
+      </button>
+    </div>
+
+    <div
+      id="search-modal-status"
+      aria-live="polite"
+      class="px-4 py-2 text-xs text-ink-muted bg-surface-soft/70 border-b border-border flex items-center justify-between gap-2"
+    >
+      <span>Recherche locale hors ligne (MiniSearch + Pagefind) — aucune donnée envoyée.</span>
+      <span class="hidden sm:inline text-ink-subtle">↑↓ naviguer · Entrée ouvrir</span>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-3 sm:p-4" id="search-modal-scroll">
+      <ul
+        id="search-modal-listbox"
+        role="listbox"
+        aria-label="Résultats de recherche"
+        class="space-y-2"
+      ></ul>
+
+      <div id="search-modal-initial" class="space-y-4">
+        <div>
+          <p class="text-xs font-semibold text-ink-muted mb-2">Exemples de recherches</p>
+          <div class="flex flex-wrap gap-2">
+            {['veto', 'budget 2028', 'SAFE', 'retraites', 'langues', 'Draghi', 'sortir'].map((term) => (
+              <button
+                type="button"
+                data-quick-term={term}
+                class="min-h-[38px] px-3 rounded-full border border-border bg-paper text-sm text-ink hover:border-forest hover:bg-forest-tint transition-colors cursor-pointer"
+              >
+                {term}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <p class="text-xs font-semibold text-ink-muted mb-2">Parcourir par thème</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {FAQ_THEMES.map((t) => (
+              <a
+                href={withBase(`/faq/?theme=${t.id}`)}
+                class="block px-3 py-2.5 rounded-lg border border-border hover:border-forest hover:bg-forest-tint/50 transition-colors"
+              >
+                <span class="block text-sm font-semibold text-ink">{t.label}</span>
+                <span class="block text-xs text-ink-muted">{t.description}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div id="search-modal-empty" hidden class="space-y-4 py-2">
+        <div class="p-4 rounded-lg bg-ochre-tint/70 border border-ochre-border">
+          <p class="text-sm font-semibold text-ink">Aucun résultat exact pour cette recherche.</p>
+          <p class="text-sm text-ink-muted mt-1">
+            Essayez un mot plus court ou un synonyme (par exemple « unanimité » pour « veto », « protection sociale » pour « retraite »).
+          </p>
+        </div>
+
+        <div id="search-modal-empty-suggestions"></div>
+
+        <div class="pt-2 border-t border-border flex flex-wrap items-center justify-between gap-2">
+          <a href={withBase('/faq/')} class="text-sm font-semibold text-forest hover:underline">
+            Parcourir les 52 questions
+          </a>
+          <a href={withBase('/sources/#proposer')} class="text-sm text-ink-muted hover:text-forest underline">
+            Proposer une question
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { searchHybrid, badgeClass, type SearchHit } from '../scripts/search';
+
+  const backdrop = document.getElementById('search-modal-backdrop') as HTMLDivElement | null;
+  const input = document.getElementById('search-modal-input') as HTMLInputElement | null;
+  const closeBtn = document.getElementById('search-modal-close') as HTMLButtonElement | null;
+  const statusEl = document.getElementById('search-modal-status') as HTMLDivElement | null;
+  const listbox = document.getElementById('search-modal-listbox') as HTMLUListElement | null;
+  const initialPane = document.getElementById('search-modal-initial') as HTMLDivElement | null;
+  const emptyPane = document.getElementById('search-modal-empty') as HTMLDivElement | null;
+  const emptySug = document.getElementById('search-modal-empty-suggestions') as HTMLDivElement | null;
+
+  let activeIndex = -1;
+  let currentHits: SearchHit[] = [];
+  let debounceTimer: number | undefined;
+  let lastTrigger: HTMLElement | null = null;
+
+  function openModal(initialQuery = '', trigger?: HTMLElement | null) {
+    if (!backdrop || !input) return;
+    lastTrigger = trigger ?? (document.activeElement as HTMLElement | null);
+    backdrop.hidden = false;
+    backdrop.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    input.focus();
+    if (initialQuery) {
+      input.value = initialQuery;
+      runSearch(initialQuery);
+    }
+  }
+
+  function closeModal() {
+    if (!backdrop || !input) return;
+    backdrop.hidden = true;
+    backdrop.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    input.setAttribute('aria-expanded', 'false');
+    input.setAttribute('aria-activedescendant', '');
+    activeIndex = -1;
+    if (lastTrigger && typeof lastTrigger.focus === 'function') {
+      lastTrigger.focus();
+    }
+  }
+
+  function updateActiveOption(nextIdx: number) {
+    if (!listbox || !input) return;
+    const options = Array.from(listbox.querySelectorAll<HTMLLIElement>('[role="option"]'));
+    if (options.length === 0) {
+      activeIndex = -1;
+      input.setAttribute('aria-activedescendant', '');
+      return;
+    }
+    activeIndex = (nextIdx + options.length) % options.length;
+    options.forEach((opt, i) => {
+      const selected = i === activeIndex;
+      opt.setAttribute('aria-selected', String(selected));
+      opt.classList.toggle('bg-forest-tint', selected);
+      opt.classList.toggle('border-forest', selected);
+      if (selected) {
+        input.setAttribute('aria-activedescendant', opt.id);
+        opt.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
+
+  function renderHit(hit: SearchHit, idx: number): HTMLLIElement {
+    const li = document.createElement('li');
+    li.id = `search-opt-${idx}`;
+    li.role = 'option';
+    li.setAttribute('aria-selected', 'false');
+    li.className = 'rounded-lg border border-border bg-surface hover:border-forest hover:bg-forest-tint/40 transition-colors';
+
+    const a = document.createElement('a');
+    a.href = hit.url;
+    a.className = 'block p-3.5 focus:outline-none';
+
+    const top = document.createElement('div');
+    top.className = 'flex flex-wrap items-center justify-between gap-2 mb-1';
+
+    const badgeInfo = badgeClass(hit.etiquette);
+    const badge = document.createElement('span');
+    badge.className = badgeInfo.cls;
+    badge.textContent = hit.type === 'page' ? 'Page du guide' : badgeInfo.label;
+    top.appendChild(badge);
+
+    if (hit.themeLabel || hit.date) {
+      const meta = document.createElement('span');
+      meta.className = 'text-xs text-ink-muted';
+      meta.textContent = [hit.themeLabel, hit.date].filter(Boolean).join(' · ');
+      top.appendChild(meta);
+    }
+
+    const title = document.createElement('div');
+    title.className = 'font-editorial font-semibold text-base text-ink leading-snug';
+    title.textContent = hit.title;
+
+    const excerpt = document.createElement('p');
+    excerpt.className = 'text-sm text-ink-muted mt-1 line-clamp-2 max-w-none';
+    excerpt.textContent = hit.excerpt;
+
+    a.appendChild(top);
+    a.appendChild(title);
+    a.appendChild(excerpt);
+
+    if (hit.source) {
+      const src = document.createElement('div');
+      src.className = 'text-xs text-ink-subtle mt-1.5';
+      src.textContent = `Source : ${hit.source}`;
+      a.appendChild(src);
+    }
+
+    li.appendChild(a);
+    return li;
+  }
+
+  async function runSearch(query: string) {
+    if (!listbox || !initialPane || !emptyPane || !emptySug || !input || !statusEl) return;
+    const trimmed = query.trim();
+
+    if (trimmed.length < 2) {
+      listbox.innerHTML = '';
+      initialPane.hidden = false;
+      emptyPane.hidden = true;
+      currentHits = [];
+      activeIndex = -1;
+      input.setAttribute('aria-expanded', 'false');
+      const statusText = statusEl.querySelector('span');
+      if (statusText) statusText.textContent = 'Saisissez au moins 2 caractères pour afficher des suggestions.';
+      return;
+    }
+
+    try {
+      const { faqHits, pageHits, fallbackSuggestions } = await searchHybrid(trimmed);
+      currentHits = [...faqHits, ...pageHits];
+      listbox.innerHTML = '';
+      initialPane.hidden = true;
+      activeIndex = -1;
+
+      const statusText = statusEl.querySelector('span');
+      if (currentHits.length === 0) {
+        emptyPane.hidden = false;
+        input.setAttribute('aria-expanded', 'false');
+        if (statusText) statusText.textContent = `0 résultat pour « ${trimmed} ».`;
+        emptySug.innerHTML = '';
+        if (fallbackSuggestions.length > 0) {
+          const p = document.createElement('p');
+          p.className = 'text-xs font-semibold text-ink-muted mb-2';
+          p.textContent = 'Questions fréquentes pour démarrer :';
+          emptySug.appendChild(p);
+          const ul = document.createElement('ul');
+          ul.className = 'space-y-1.5';
+          for (const d of fallbackSuggestions) {
+            const li = document.createElement('li');
+            const a = document.createElement('a');
+            a.href = d.url;
+            a.className = 'block text-sm text-forest hover:underline py-1';
+            a.textContent = d.question;
+            li.appendChild(a);
+            ul.appendChild(li);
+          }
+          emptySug.appendChild(ul);
+        }
+        return;
+      }
+
+      emptyPane.hidden = true;
+      input.setAttribute('aria-expanded', 'true');
+      currentHits.forEach((hit, idx) => {
+        listbox.appendChild(renderHit(hit, idx));
+      });
+      if (statusText) {
+        const plural = currentHits.length > 1 ? 's' : '';
+        statusText.textContent = `${currentHits.length} résultat${plural} (${faqHits.length} FAQ${pageHits.length ? `, ${pageHits.length} page${pageHits.length > 1 ? 's' : ''}` : ''}).`;
+      }
+    } catch {
+      const statusText = statusEl.querySelector('span');
+      if (statusText) statusText.textContent = 'Erreur lors de la recherche locale.';
+    }
+  }
+
+  // Exposer l'ouverture globale pour InlineSearch et le bouton header
+  (window as unknown as { openAtlasSearch?: (q?: string, trigger?: HTMLElement | null) => void }).openAtlasSearch = openModal;
+
+  document.querySelectorAll<HTMLElement>('[data-open-search]').forEach((btn) => {
+    btn.addEventListener('click', () => openModal('', btn));
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-quick-term]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const term = btn.dataset.quickTerm || '';
+      if (input) {
+        input.value = term;
+        input.focus();
+        runSearch(term);
+      }
+    });
+  });
+
+  closeBtn?.addEventListener('click', closeModal);
+  backdrop?.addEventListener('click', (e) => {
+    if (e.target === backdrop) closeModal();
+  });
+
+  input?.addEventListener('input', () => {
+    window.clearTimeout(debounceTimer);
+    debounceTimer = window.setTimeout(() => runSearch(input.value), 120);
+  });
+
+  input?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      updateActiveOption(activeIndex + 1);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      updateActiveOption(activeIndex - 1);
+    } else if (e.key === 'Enter' && activeIndex >= 0 && currentHits[activeIndex]) {
+      e.preventDefault();
+      window.location.href = currentHits[activeIndex].url;
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closeModal();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target as HTMLElement | null)?.tagName;
+    const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
+
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (backdrop?.hidden) openModal();
+      else closeModal();
+    } else if (e.key === '/' && !isTyping && backdrop?.hidden) {
+      e.preventDefault();
+      openModal();
+    } else if (e.key === 'Escape' && backdrop && !backdrop.hidden) {
+      closeModal();
+    }
+  });
+</script>

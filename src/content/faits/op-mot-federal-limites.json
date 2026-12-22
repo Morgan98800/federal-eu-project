@@ -1,0 +1,11 @@
+{
+  "theme": "opinion",
+  "etiquette": "D",
+  "enonce": "L’Eurobaromètre ne pose jamais directement la question « Êtes-vous pour une Europe fédérale ? ». Soutenir l’euro ou une défense commune ne vaut pas adhésion à une fédération.",
+  "details": "Des sondages ponctuels existent mais comportent des limites : Odoxa (décembre 2021, 58 % en France pour « avancer vers une Europe fédérale ») est ancien et relayé par une source militante (UEF-France) ; une analyse de l’Institut Jacques Delors (2026, 61 % pour plus de décisions au niveau européen contre 34 %) n’est connue que par source secondaire.",
+  "source": "Analyse méthodologique ; Odoxa 2021 ; Institut Jacques Delors 2026",
+  "date_fait": "2026-12-22",
+  "incertitude": true,
+  "note_incertitude": "Absence de série officielle récente posant directement la question d’une fédération européenne.",
+  "verifie_le": "2026-12-22"
+}

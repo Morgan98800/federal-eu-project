@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BudgetComparison from '../components/viz/BudgetComparison.astro';
+import SafeLoansChart from '../components/viz/SafeLoansChart.astro';
+import EpistemicBadge from '../components/EpistemicBadge.astro';
+import { withBase } from '../utils/labels';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: 'Budget de l’UE, négociation 2028–2034 et défense européenne (SAFE)',
+  inLanguage: 'fr-FR',
+  dateModified: '2026-12-22',
+};
+---
+
+<BaseLayout
+  title="L’argent, le budget 2028–2034 et la défense — Atlas civique"
+  description="Comparaison D3 du budget de l’UE avec la Suisse et les États-Unis, négociation 2028–2034 reportée à janvier 2027, dette commune et prêts défense SAFE."
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <div class="container-atlas py-8 sm:py-12 space-y-10">
+    <header class="max-w-3xl space-y-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <EpistemicBadge code="F" compact />
+        <EpistemicBadge code="P" compact />
+        <EpistemicBadge code="D" compact />
+      </div>
+      <h1 class="font-editorial text-3xl sm:text-5xl font-semibold text-ink">
+        L’argent et la défense
+      </h1>
+      <p class="text-base sm:text-lg text-ink-muted leading-relaxed">
+        Le budget européen représente à peine plus de 1&nbsp;% de la richesse de l’UE — neuf fois moins que la Confédération suisse. Voici où en sont les négociations au 22 décembre 2026.
+      </p>
+    </header>
+
+    <!-- Bandeau chiffré épuré (sans cartes) -->
+    <section class="editorial-rule border-b border-border py-5" aria-label="Repères budget 2028–2034">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-5">
+        <div>
+          <span class="text-xs text-ink-muted">Actuel 2021–2027</span>
+          <p class="font-editorial text-3xl font-semibold text-eu-data">1,13&nbsp;%</p>
+          <p class="text-xs text-ink-muted">du RNB de l’UE (SWP)</p>
+        </div>
+        <div>
+          <span class="text-xs text-ink-muted">Commission (juil. 2025)</span>
+          <p class="font-editorial text-3xl font-semibold text-forest">1,26&nbsp;%</p>
+          <p class="text-xs text-ink-muted">1 763,1 Md€ prix 2025 (1,15 % hors dette)</p>
+        </div>
+        <div>
+          <span class="text-xs text-ink-muted">Parlement (avr. 2026)</span>
+          <p class="font-editorial text-3xl font-semibold text-lvl-region">1,27&nbsp;%</p>
+          <p class="text-xs text-ink-muted">hors dette Covid (1 789 Md€)</p>
+        </div>
+        <div>
+          <span class="text-xs text-ink-muted">Statut au 22 déc. 2026</span>
+          <p class="font-editorial text-2xl font-semibold text-ochre leading-tight pt-1">Reporté</p>
+          <p class="text-xs text-ink-muted">Seconde moitié de janvier 2027</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Graphique D3 n°1 : Budgets -->
+    <BudgetComparison />
+
+    <!-- Synthèse éditoriale fluide (remplace les 7 cartes empilées) -->
+    <section class="editorial-rule pt-8 grid grid-cols-1 lg:grid-cols-12 gap-8" aria-labelledby="nego-budget">
+      <div class="lg:col-span-7 space-y-4">
+        <h2 id="nego-budget" class="font-editorial text-2xl sm:text-3xl font-semibold text-ink">
+          Pourquoi le budget 2028–2034 bloque
+        </h2>
+        <div class="prose-atlas text-sm sm:text-base">
+          <p>
+            Le sommet extraordinaire des 26 et 27 novembre 2026 s’est achevé sans accord&nbsp;: les 27 dirigeants n’ont tranché ni le montant, ni la répartition, ni les nouvelles recettes. Le 10 décembre, après une lettre de Pedro Sánchez, António Costa a reporté la discussion à la <strong>seconde moitié de janvier 2027</strong>.
+          </p>
+          <p>
+            Sa «&nbsp;boîte de négociation&nbsp;» prévoyait 1&nbsp;781&nbsp;Md€ en prix courants (204&nbsp;Md€ de moins que la Commission). Le chancelier allemand <strong>Friedrich Merz</strong> exige des économies de «&nbsp;plusieurs centaines de milliards&nbsp;», tandis qu’<strong>Emmanuel Macron</strong> parle d’«&nbsp;erreur stratégique&nbsp;» s’il faut tailler davantage.
+          </p>
+        </div>
+      </div>
+
+      <aside class="lg:col-span-5 space-y-4 text-sm">
+        <div class="border-l-3 border-forest pl-4 space-y-1">
+          <p class="font-semibold text-ink">Dette commune (NextGenerationEU)</p>
+          <p class="text-ink-muted">
+            Le remboursement commence avec le prochain budget&nbsp;: <strong>149,3&nbsp;Md€</strong> (prix 2025, soit ~24&nbsp;Md€/an). Sans ce remboursement, le budget proposé par la Commission revient à 1,15&nbsp;% du RNB.
+          </p>
+        </div>
+        <div class="border-l-3 border-ochre pl-4 space-y-1">
+          <p class="font-semibold text-ink">Ressources propres (art. 311 TFUE)</p>
+          <p class="text-ink-muted">
+            La Commission propose cinq nouvelles recettes directes. Mais leur adoption exige <strong>l’unanimité des 27 et une ratification nationale</strong>.
+          </p>
+        </div>
+        <p class="text-xs text-ink-subtle pt-1">
+          Sources détaillées et points à vérifier : <a href={withBase('/sources/')} class="text-forest underline font-medium">voir la base de faits</a>.
+        </p>
+      </aside>
+    </section>
+
+    <!-- Défense & SAFE -->
+    <section class="editorial-rule pt-8 space-y-6" aria-labelledby="defense">
+      <div class="max-w-3xl space-y-2">
+        <h2 id="defense" class="font-editorial text-2xl sm:text-3xl font-semibold text-ink">
+          Défense : pas d’armée européenne, mais des prêts communs
+        </h2>
+        <p class="text-sm sm:text-base text-ink-muted">
+          L’article 42(7) TUE prévoit une clause d’assistance mutuelle (sans préjudice de l’OTAN ni des pays neutres). En mai 2025, l’UE a lancé <strong>SAFE</strong> dans le cadre de <em>ReArm Europe / Readiness 2030</em> (objectif jusqu’à 800&nbsp;Md€).
+        </p>
+      </div>
+
+      <!-- Graphique D3 n°2 : SAFE -->
+      <SafeLoansChart />
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-sm pt-2">
+        <div class="border-l-3 border-eu-data pl-4 space-y-1">
+          <div class="flex items-center gap-2">
+            <p class="font-semibold text-ink">Soutien financier à l’Ukraine</p>
+            <EpistemicBadge code="F" compact />
+          </div>
+          <p class="text-ink-muted">
+            Un prêt de <strong>90&nbsp;Md€</strong> a été décidé fin 2025 ; un prêt supplémentaire de <strong>45&nbsp;Md€</strong> pour 2027 sera discuté en janvier 2027 (Ursula von der Leyen, 17 décembre 2026).
+          </p>
+        </div>
+        <div class="border-l-3 border-ochre pl-4 space-y-1">
+          <div class="flex items-center gap-2">
+            <p class="font-semibold text-ink">Ce que changerait une fédération</p>
+            <EpistemicBadge code="D" compact />
+          </div>
+          <p class="text-ink-muted">
+            Fin du veto en politique étrangère, achats et commandement intégrés. Les pays neutres (Autriche, Irlande, Malte) et les États attachés en priorité à l’OTAN restent réticents.
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

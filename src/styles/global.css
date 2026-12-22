@@ -1,0 +1,434 @@
+@import '@fontsource-variable/newsreader';
+@import '@fontsource-variable/public-sans';
+@import 'tailwindcss';
+
+@theme {
+  /* Palette Atlas civique (papier chaud + vert forêt + ocre civique) */
+  --color-paper: #f7f6f2;
+  --color-surface: #ffffff;
+  --color-surface-soft: #efefea;
+  --color-border: #e1e4de;
+  --color-border-strong: #c2cac2;
+
+  --color-ink: #17201c;
+  --color-ink-muted: #4b5752;
+  --color-ink-subtle: #64706b;
+
+  --color-forest: #1f5143;
+  --color-forest-hover: #173d32;
+  --color-forest-accent: #2b6d5a;
+  --color-forest-tint: #e7f1ed;
+
+  --color-ochre: #9a5b13;
+  --color-ochre-tint: #fdf3e3;
+  --color-ochre-border: #e7c896;
+
+  /* Code couleur UE réservé STRICTEMENT aux données graphiques « UE actuelle (2026) » */
+  --color-eu-data: #003399;
+  --color-eu-data-soft: #e6ecf8;
+  --color-eu-gold-data: #c99700;
+
+  /* 4 niveaux territoriaux */
+  --color-lvl-commune: #5b7a69;
+  --color-lvl-region: #2e7473;
+  --color-lvl-etat: #9a5b13;
+  --color-lvl-europe: #003399;
+  --color-lvl-europe-fed: #1f5143;
+
+  /* Badges épistémiques */
+  --color-ep-fait-bg: #e6f3ee;
+  --color-ep-fait-ink: #18543f;
+  --color-ep-fait-border: #a7d7c5;
+
+  --color-ep-prop-bg: #eceff8;
+  --color-ep-prop-ink: #2f3f7a;
+  --color-ep-prop-border: #bdc6e6;
+
+  --color-ep-debat-bg: #fdf3e3;
+  --color-ep-debat-ink: #854706;
+  --color-ep-debat-border: #e7c896;
+
+  /* Typographie auto-hébergée */
+  --font-serif: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Public Sans Variable', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Courbes d'animation (Design Engineering) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    line-height: 1.62;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-editorial {
+    font-family: var(--font-serif);
+    font-optical-sizing: auto;
+    letter-spacing: -0.018em;
+    color: var(--color-ink);
+  }
+
+  h1 {
+    line-height: 1.08;
+  }
+
+  h2 {
+    line-height: 1.2;
+  }
+
+  h3 {
+    line-height: 1.28;
+  }
+
+  p {
+    max-width: 66ch;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  a {
+    text-underline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  background: var(--color-forest);
+  color: #ffffff;
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  border-radius: 0 0 8px 0;
+}
+
+.skip-link:focus {
+  left: 0;
+  outline: 2px solid var(--color-ochre);
+  outline-offset: 2px;
+}
+
+.container-atlas {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+@media (min-width: 640px) {
+  .container-atlas {
+    padding-inline: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container-atlas {
+    padding-inline: 2rem;
+  }
+}
+
+/* Prose éditoriale */
+.prose-atlas {
+  max-width: 64ch;
+  font-size: 1.02rem;
+  line-height: 1.68;
+  color: var(--color-ink);
+}
+
+.prose-atlas p + p {
+  margin-top: 0.9rem;
+}
+
+.prose-atlas ul {
+  margin-top: 0.65rem;
+  padding-left: 1.3rem;
+  list-style-type: disc;
+}
+
+.prose-atlas li + li {
+  margin-top: 0.4rem;
+}
+
+.prose-atlas strong {
+  font-weight: 650;
+  color: var(--color-ink);
+}
+
+.prose-atlas a {
+  color: var(--color-forest);
+  text-decoration: underline;
+  font-weight: 500;
+}
+
+/* Surface éditoriale réservée aux modules interactifs / comparatifs */
+.card-paper {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+/* Séparateur éditorial fin (remplace l'abus de cartes) */
+.editorial-rule {
+  border-top: 1px solid var(--color-border);
+}
+
+/* Tableaux accessibles */
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background-color: var(--color-surface);
+}
+
+.table-atlas {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9125rem;
+  text-align: left;
+}
+
+.table-atlas th {
+  background-color: var(--color-surface-soft);
+  color: var(--color-ink);
+  font-weight: 650;
+  padding: 0.75rem 0.95rem;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.table-atlas td {
+  padding: 0.75rem 0.95rem;
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.table-atlas tbody tr:last-child td {
+  border-bottom: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .table-atlas tbody tr:hover td {
+    background-color: #fafaf7;
+  }
+}
+
+/* Badges épistémiques (casse de phrase) */
+.badge-ep {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 0.32rem 0.58rem;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.badge-fait {
+  background-color: var(--color-ep-fait-bg);
+  color: var(--color-ep-fait-ink);
+  border-color: var(--color-ep-fait-border);
+}
+
+.badge-prop {
+  background-color: var(--color-ep-prop-bg);
+  color: var(--color-ep-prop-ink);
+  border-color: var(--color-ep-prop-border);
+}
+
+.badge-debat {
+  background-color: var(--color-ep-debat-bg);
+  color: var(--color-ep-debat-ink);
+  border-color: var(--color-ep-debat-border);
+}
+
+/* Onglets segmentés style Our World in Data */
+.segmented-group {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background-color: var(--color-surface-soft);
+  border: 1px solid var(--color-border);
+  gap: 2px;
+}
+
+.segmented-btn {
+  min-height: 38px;
+  padding: 0.4rem 0.9rem;
+  border-radius: 7px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 120ms var(--ease-out);
+}
+
+.segmented-btn:active {
+  transform: scale(0.97);
+}
+
+.segmented-btn[aria-pressed='true'],
+.segmented-btn[aria-selected='true'] {
+  background-color: var(--color-forest);
+  color: #ffffff;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .segmented-btn:not([aria-pressed='true']):not([aria-selected='true']):hover {
+    color: var(--color-ink);
+    background-color: rgba(255, 255, 255, 0.7);
+  }
+}
+
+/* Boutons accessibles avec retour tactile (Emil Kowalski) */
+.btn-primary,
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.925rem;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 130ms var(--ease-out);
+}
+
+.btn-primary:active,
+.btn-secondary:active {
+  transform: scale(0.97);
+}
+
+.btn-primary {
+  background-color: var(--color-forest);
+  color: #ffffff;
+  border: 1px solid var(--color-forest);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    background-color: var(--color-forest-hover);
+  }
+}
+
+.btn-secondary {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-border-strong);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-secondary:hover {
+    background-color: var(--color-surface-soft);
+    border-color: var(--color-forest);
+  }
+}
+
+/* Accordéon FAQ fluide et compact */
+.faq-accordion-item {
+  border-bottom: 1px solid var(--color-border);
+}
+
+.faq-accordion-item:last-child {
+  border-bottom: none;
+}
+
+.faq-accordion-item summary {
+  list-style: none;
+}
+
+.faq-accordion-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-accordion-chevron {
+  transition: transform 180ms var(--ease-out);
+}
+
+.faq-accordion-item[open] .faq-accordion-chevron {
+  transform: rotate(180deg);
+}
+
+/* Modale de recherche (ouverture instantanée pour raccourcis clavier) */
+.search-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(23, 32, 28, 0.46);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 0;
+}
+
+.search-backdrop[hidden] {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .search-backdrop {
+    padding: 4.5rem 1rem 2rem;
+  }
+}
+
+.search-dialog {
+  width: 100%;
+  height: 100%;
+  max-width: 44rem;
+  background-color: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .search-dialog {
+    height: auto;
+    max-height: min(82vh, 46rem);
+    border-radius: 14px;
+    border: 1px solid var(--color-border-strong);
+    box-shadow: 0 24px 64px -16px rgba(23, 32, 28, 0.28);
+  }
+}

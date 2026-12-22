@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { LAST_VERIFIED_DATE } from '../utils/labels';
+---
+
+<BaseLayout
+  title="Confidentialité et données personnelles — Atlas civique"
+  description="Politique de confidentialité stricte d’Atlas civique : zéro cookie, zéro traceur, polices auto-hébergées et recherche 100 % locale dans votre navigateur."
+>
+  <article class="container-atlas py-10 sm:py-14 max-w-3xl space-y-8">
+    <header class="space-y-3 border-b border-border pb-6">
+      <h1 class="font-editorial text-3xl sm:text-4xl font-semibold text-ink">
+        Confidentialité (zéro traceur)
+      </h1>
+      <p class="text-sm text-ink-muted">Dernière mise à jour : {LAST_VERIFIED_DATE}</p>
+    </header>
+
+    <section class="prose-atlas space-y-3">
+      <h2 class="font-editorial text-2xl font-semibold text-ink">Ce que ce site ne collecte pas</h2>
+      <ul>
+        <li><strong>Aucun cookie publicitaire ou de suivi.</strong> Aucun bandeau de consentement n’est nécessaire.</li>
+        <li><strong>Aucun outil de mesure d’audience tiers</strong> (ni Google Analytics, ni traceur externe).</li>
+        <li><strong>Aucun appel vers des serveurs de polices externes</strong> : les typographies <em>Newsreader</em> et <em>Public Sans</em> sont hébergées directement avec le site.</li>
+        <li><strong>Aucune clé d’API ni transfert de vos recherches :</strong> la barre de recherche (MiniSearch et Pagefind) s’exécute intégralement dans votre navigateur à partir d’index statiques locaux.</li>
+      </ul>
+    </section>
+
+    <section class="prose-atlas space-y-3">
+      <h2 class="font-editorial text-2xl font-semibold text-ink">Journaux techniques de l’hébergeur</h2>
+      <p>
+        Comme pour tout site statique consulté sur Internet, l’hébergeur peut traiter temporairement des données techniques de connexion (adresse IP, date, page demandée) à des fins strictes de sécurité et de bon fonctionnement de l’infrastructure. Ce projet n’y accède pas à des fins de profilage.
+      </p>
+    </section>
+
+    <section class="prose-atlas space-y-3">
+      <h2 class="font-editorial text-2xl font-semibold text-ink">Liens externes</h2>
+      <p>
+        Les liens pointant vers des sources officielles (EUR-Lex, Parlement européen, Commission européenne, Eurobaromètre, AFF suisse, CBO) vous conduisent vers des sites tiers soumis à leurs propres politiques de confidentialité.
+      </p>
+    </section>
+  </article>
+</BaseLayout>

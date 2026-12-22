@@ -1,0 +1,100 @@
+---
+import { BUDGET_DATA, BUDGET_PENDING_NOTES } from '../../data/budgets';
+import EpistemicBadge from '../EpistemicBadge.astro';
+---
+
+<section
+  class="card-paper p-5 sm:p-6 space-y-4"
+  data-budget-viz
+  aria-labelledby="viz-budget-heading"
+>
+  <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+    <div>
+      <h2 id="viz-budget-heading" class="font-editorial text-2xl font-semibold text-ink">
+        Taille comparée des budgets (% du RNB ou du PIB)
+      </h2>
+      <p data-scale-note class="text-xs sm:text-sm text-ink-muted mt-0.5">
+        Échelle 0 à 25 % : budgets fédéraux nationaux (% PIB) face au budget européen (% RNB).
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="segmented-group" role="group" aria-label="Changer l’échelle du graphique">
+        <button type="button" data-scale-btn="all" aria-pressed="true" class="segmented-btn">
+          Comparer aux fédérations
+        </button>
+        <button type="button" data-scale-btn="eu" aria-pressed="false" class="segmented-btn">
+          Zoom UE 2021–2034
+        </button>
+      </div>
+
+      <div class="segmented-group" role="tablist" aria-label="Vue graphique ou tableau">
+        <button type="button" role="tab" aria-selected="true" data-budget-view-tab="chart" class="segmented-btn">
+          Graphique
+        </button>
+        <button type="button" role="tab" aria-selected="false" data-budget-view-tab="table" class="segmented-btn">
+          Tableau
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div data-budget-status aria-live="polite" class="sr-only"></div>
+
+  <div data-budget-view-panel="chart" class="space-y-4">
+    <div data-budget-host class="w-full overflow-x-auto"></div>
+
+    <details class="text-xs text-ink-muted border-t border-border pt-3">
+      <summary class="cursor-pointer font-semibold text-ep-debat-ink hover:underline">
+        Précisions méthodologiques (prix constants/courants et séries OCDE/FMI en attente)
+      </summary>
+      <ul class="mt-2 space-y-1 list-disc pl-4 text-ink">
+        {BUDGET_PENDING_NOTES.map((note) => (
+          <li>{note}</li>
+        ))}
+      </ul>
+    </details>
+  </div>
+
+  <div data-budget-view-panel="table" hidden>
+    <div class="table-wrap">
+      <table class="table-atlas">
+        <caption class="sr-only">
+          Tableau comparatif du budget de l’Union européenne et des budgets fédéraux de la Suisse et des États-Unis.
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Budget</th>
+            <th scope="col">Part de richesse</th>
+            <th scope="col">Nature</th>
+            <th scope="col">Période &amp; précision</th>
+            <th scope="col">Source</th>
+          </tr>
+        </thead>
+        <tbody>
+          {BUDGET_DATA.map((row) => (
+            <tr>
+              <th scope="row" class="font-semibold text-ink whitespace-normal">{row.label}</th>
+              <td class="font-semibold whitespace-nowrap">
+                {row.percent.toFixed(2).replace(/\.?0+$/, '').replace('.', ',')} % du {row.unit}
+              </td>
+              <td><EpistemicBadge code={row.etiquette} compact /></td>
+              <td class="text-xs text-ink-muted">
+                <span class="block text-ink font-medium">{row.year}</span>
+                <span>{row.amountNote}</span>
+              </td>
+              <td class="text-xs text-ink-muted">{row.source}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initBudgetChart } from '../../scripts/viz-budget';
+  document.querySelectorAll<HTMLElement>('[data-budget-viz]').forEach((el) => {
+    initBudgetChart(el);
+  });
+</script>

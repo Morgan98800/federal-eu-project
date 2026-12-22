@@ -1,0 +1,191 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import InlineSearch from '../components/InlineSearch.astro';
+import HeroPreview from '../components/HeroPreview.astro';
+import EpistemicBadge from '../components/EpistemicBadge.astro';
+import { getCollection } from 'astro:content';
+import { withBase } from '../utils/labels';
+
+const allFaqs = (await getCollection('faq')).sort((a, b) => a.data.ordre - b.data.ordre);
+const quickFaqs = allFaqs.filter((f) =>
+  [
+    'cest-quoi-une-europe-federale',
+    'ou-en-est-le-budget-2028-2034',
+    'existe-t-il-une-armee-europeenne',
+    'faudra-t-il-parler-anglais',
+  ].includes(f.id)
+);
+
+const doors = [
+  { href: withBase('/qui-decide-quoi/'), title: 'Qui décide quoi ?', desc: 'Matrice interactive D3 sur 18 domaines (2026 vs fédéral).', meta: 'Visualisation' },
+  { href: withBase('/argent/'), title: 'L’argent et SAFE', desc: 'Budgets comparés, négociation 2028–2034 et prêts défense.', meta: '2 graphiques' },
+  { href: withBase('/pour-contre/'), title: 'Pour, contre, sondages', desc: 'Débat équilibré, 4 alternatives et Eurobaromètre 2026.', meta: 'Opinion 2026' },
+  { href: withBase('/faq/'), title: 'FAQ (52 questions)', desc: 'Index compact et recherche hors ligne instantanée.', meta: 'Recherche' },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Atlas civique — Comprendre l’Europe fédérale',
+  inLanguage: 'fr-FR',
+  description: 'Guide indépendant, sourcé et équilibré en français pour comprendre ce qu’est une Europe fédérale.',
+};
+---
+
+<BaseLayout
+  title="Atlas civique — Comprendre l’Europe fédérale simplement"
+  description="Guide indépendant, sourcé et équilibré en français pour comprendre l’Europe fédérale, ce qui existe déjà, les propositions et les débats. Données vérifiées au 22 décembre 2026."
+  jsonLd={jsonLd}
+>
+  <!-- Hero 2 colonnes : éditorial à gauche, aperçu interactif à droite -->
+  <section class="border-b border-border bg-surface">
+    <div class="container-atlas py-10 sm:py-14 lg:py-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        <div class="lg:col-span-7 space-y-5">
+          <div class="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
+            <EpistemicBadge code="F" compact />
+            <EpistemicBadge code="P" compact />
+            <EpistemicBadge code="D" compact />
+          </div>
+
+          <h1 class="font-editorial text-4xl sm:text-5xl font-semibold text-ink">
+            L’Europe fédérale, c’est quoi au juste&nbsp;?
+          </h1>
+
+          <p class="text-base sm:text-lg text-ink-muted leading-relaxed max-w-[54ch]">
+            Plus de pouvoir à Bruxelles, ou plus de démocratie&nbsp;? Ici, on explique simplement, avec des sources, le pour comme le contre. À vous de vous faire un avis.
+          </p>
+
+          <div class="pt-1 space-y-2">
+            <InlineSearch />
+            <p class="text-xs text-ink-subtle">
+              Recherche locale sans traceur. Essayez :
+              <button type="button" data-open-search class="underline hover:text-forest cursor-pointer ml-1">veto</button>,
+              <button type="button" data-open-search class="underline hover:text-forest cursor-pointer ml-1">budget 2028</button>,
+              <button type="button" data-open-search class="underline hover:text-forest cursor-pointer ml-1">SAFE</button>,
+              <button type="button" data-open-search class="underline hover:text-forest cursor-pointer ml-1">Draghi</button>.
+            </p>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5">
+          <HeroPreview />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bandeau éditorial des 3 repères chiffrés (sans cartes lourdes) -->
+  <section class="border-b border-border bg-paper" aria-labelledby="chiffres-2026">
+    <h2 id="chiffres-2026" class="sr-only">Trois repères chiffrés au 22 décembre 2026</h2>
+    <div class="container-atlas py-7">
+      <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
+        <div class="py-3 md:py-0 md:pr-6 space-y-1">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="font-editorial text-3xl font-semibold text-forest">1,26&nbsp;%</span>
+            <EpistemicBadge code="P" compact />
+          </div>
+          <p class="text-sm font-semibold text-ink">du RNB proposé pour 2028–2034</p>
+          <p class="text-xs text-ink-muted">Contre 10,2 % du PIB pour la Confédération suisse. Discussion reportée à janvier 2027.</p>
+        </div>
+
+        <div class="py-3 md:py-0 md:px-6 space-y-1">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="font-editorial text-3xl font-semibold text-forest">49&nbsp;%</span>
+            <EpistemicBadge code="F" compact />
+          </div>
+          <p class="text-sm font-semibold text-ink">confiance dans l’UE (automne 2026)</p>
+          <p class="text-xs text-ink-muted">53 % pour la Commission (record depuis 2004). Aucun sondage officiel sur le mot « fédéral ».</p>
+        </div>
+
+        <div class="py-3 md:py-0 md:pl-6 space-y-1">
+          <div class="flex items-baseline justify-between gap-2">
+            <span class="font-editorial text-3xl font-semibold text-forest">21</span>
+            <EpistemicBadge code="F" compact />
+          </div>
+          <p class="text-sm font-semibold text-ink">pays dans la zone euro (2026)</p>
+          <p class="text-xs text-ink-muted">Depuis l’entrée de la Bulgarie le 1er janvier 2026. Mario Draghi défend un « fédéralisme pragmatique ».</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- L'Europe fédérale en 30 secondes (3 colonnes aérées, zéro boîte) -->
+  <section class="container-atlas py-10 sm:py-12" aria-labelledby="en-30-secondes">
+    <div class="flex flex-wrap items-baseline justify-between gap-3 mb-6">
+      <h2 id="en-30-secondes" class="font-editorial text-2xl sm:text-3xl font-semibold text-ink">
+        En 30 secondes
+      </h2>
+      <a href={withBase('/idees-recues/')} class="text-sm font-semibold text-forest hover:underline">
+        Vérifier 9 idées reçues
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 editorial-rule pt-6">
+      <div class="space-y-1.5">
+        <p class="text-xs font-semibold text-eu-data">1. Aujourd’hui, un mélange</p>
+        <p class="text-sm text-ink leading-relaxed">
+          L’UE décide déjà comme une fédération pour l’euro, le commerce extérieur et la concurrence. Mais chaque pays garde le dernier mot pour l’armée, les impôts et la diplomatie.
+        </p>
+      </div>
+      <div class="space-y-1.5">
+        <p class="text-xs font-semibold text-forest">2. Ce que changerait une fédération</p>
+        <p class="text-sm text-ink leading-relaxed">
+          Un gouvernement européen élu et contrôlé par un Parlement gérerait quelques grands sujets communs. Pays, régions et communes garderaient écoles, santé, retraites, police et culture.
+        </p>
+      </div>
+      <div class="space-y-1.5">
+        <p class="text-xs font-semibold text-ochre">3. Pas pour demain</p>
+        <p class="text-sm text-ink leading-relaxed">
+          Passer à une fédération impose de changer les traités européens, donc l’accord des 27 États (souvent par révision constitutionnelle ou référendum).
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 portes d'entrée + 4 questions directes -->
+  <section class="container-atlas pb-12 space-y-10" aria-labelledby="explorer-guide">
+    <div>
+      <h2 id="explorer-guide" class="font-editorial text-2xl sm:text-3xl font-semibold text-ink mb-5">
+        Explorer le guide
+      </h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        {doors.map((d) => (
+          <a
+            href={d.href}
+            class="card-paper p-4 flex flex-col gap-1.5 hover:border-forest hover:bg-forest-tint/25 transition-colors group"
+          >
+            <span class="text-xs font-semibold text-forest">{d.meta}</span>
+            <h3 class="font-editorial text-xl font-semibold text-ink group-hover:text-forest">{d.title}</h3>
+            <p class="text-sm text-ink-muted">{d.desc}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <div class="editorial-rule pt-8">
+      <div class="flex flex-wrap items-baseline justify-between gap-3 mb-4">
+        <h2 class="font-editorial text-2xl font-semibold text-ink">Questions directes</h2>
+        <a href={withBase('/faq/')} class="text-sm font-semibold text-forest hover:underline">
+          Parcourir les {allFaqs.length} questions
+        </a>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:gap-x-8">
+        {quickFaqs.map((faq) => (
+          <a
+            href={withBase(`/faq/${faq.id}/`)}
+            class="py-3.5 border-b border-border flex items-start justify-between gap-3 group"
+          >
+            <div class="space-y-1">
+              <p class="font-editorial font-semibold text-lg text-ink group-hover:text-forest leading-snug">
+                {faq.data.question}
+              </p>
+              <p class="text-xs text-ink-muted line-clamp-2">{faq.data.reponse_courte}</p>
+            </div>
+            <EpistemicBadge code={faq.data.etiquette} compact />
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

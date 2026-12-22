@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FactCard from '../components/FactCard.astro';
+import EpistemicBadge from '../components/EpistemicBadge.astro';
+import { getCollection } from 'astro:content';
+import { FAIT_THEMES, LAST_VERIFIED_DATE } from '../utils/labels';
+
+const faits = await getCollection('faits');
+const uncertainFaits = faits.filter((f) => f.data.incertitude);
+---
+
+<BaseLayout
+  title="Sources, base de faits et méthode — Atlas civique"
+  description="Base complète des faits vérifiés au 22 décembre 2026, méthode éditoriale, incertitudes signalées et journal des corrections."
+>
+  <div class="container-atlas py-10 sm:py-14 space-y-10">
+    <header class="max-w-3xl space-y-4">
+      <h1 class="font-editorial text-3xl sm:text-5xl font-semibold text-ink">
+        Sources et méthode
+      </h1>
+      <p class="text-lg text-ink-muted leading-relaxed">
+        Toutes les pages, la FAQ et les graphiques de ce site s’appuient sur la même base de faits datés, vérifiés au <strong>{LAST_VERIFIED_DATE}</strong>.
+      </p>
+    </header>
+
+    <!-- Légende épistémique -->
+    <section class="card-paper p-6 grid grid-cols-1 md:grid-cols-3 gap-5" aria-label="Signification des étiquettes">
+      <div class="space-y-2">
+        <EpistemicBadge code="F" />
+        <p class="text-sm text-ink-muted">
+          Texte juridique en vigueur, chiffre officiel publié, événement daté ou sondage documenté.
+        </p>
+      </div>
+      <div class="space-y-2">
+        <EpistemicBadge code="P" />
+        <p class="text-sm text-ink-muted">
+          Idée ou projet voté ou défendu par une institution ou un mouvement (ex. résolution du Parlement de 2023, proposition de la Commission).
+        </p>
+      </div>
+      <div class="space-y-2">
+        <EpistemicBadge code="D" />
+        <p class="text-sm text-ink-muted">
+          Interprétation politique, scénario contesté ou arbitrage qui ne fait pas consensus entre États membres ou citoyens.
+        </p>
+      </div>
+    </section>
+
+    <!-- Incertitudes explicites -->
+    <section class="space-y-4" aria-labelledby="incertitudes">
+      <h2 id="incertitudes" class="font-editorial text-2xl sm:text-3xl font-semibold text-ink">
+        Incertitudes et points à vérifier
+      </h2>
+      <p class="text-sm text-ink-muted max-w-3xl">
+        Plutôt que de masquer les données incomplètes ou secondaires, nous les signalons explicitement jusqu’à consolidation dans les sources primaires (OCDE, FMI, archives du Conseil).
+      </p>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {uncertainFaits.map((f) => (
+          <FactCard {...f.data} showTheme />
+        ))}
+      </div>
+    </section>
+
+    <!-- Base complète des faits -->
+    <section class="space-y-5" aria-labelledby="base-faits">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h2 id="base-faits" class="font-editorial text-2xl sm:text-3xl font-semibold text-ink">
+            Base complète des faits ({faits.length})
+          </h2>
+          <p class="text-sm text-ink-muted mt-1">
+            Chaque entrée provient d’un fichier JSON dédié dans <code class="px-1.5 py-0.5 rounded bg-surface-soft text-xs">src/content/faits/</code>.
+          </p>
+        </div>
+
+        <select
+          id="faits-theme-select"
+          aria-label="Filtrer les faits par thème"
+          class="min-h-[44px] px-3 rounded-lg border border-border-strong bg-surface text-sm text-ink"
+        >
+          <option value="all">Tous les thèmes ({faits.length})</option>
+          {FAIT_THEMES.map((t) => {
+            const count = faits.filter((f) => f.data.theme === t.id).length;
+            return count > 0 ? <option value={t.id}>{t.label} ({count})</option> : null;
+          })}
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="faits-grid">
+        {faits.map((f) => (
+          <div data-fait-card data-theme={f.data.theme}>
+            <FactCard {...f.data} showTheme />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Journal des corrections & proposer -->
+    <section id="proposer" class="card-paper p-6 space-y-3 scroll-mt-24">
+      <h2 class="font-editorial text-2xl font-semibold text-ink">Journal des mises à jour et corrections</h2>
+      <ul class="text-sm text-ink-muted space-y-2 list-disc pl-5">
+        <li>
+          <strong>22 décembre 2026</strong> : mise en ligne de la V1 d’Atlas civique (32 faits vérifiés, 52 fiches FAQ, matrice D3 des compétences, graphique budgétaire comparé, recherche hors ligne MiniSearch + Pagefind).
+        </li>
+        <li>
+          <strong>Prochain jalon à suivre</strong> : réunion du Conseil européen sur le budget 2028–2034 (seconde moitié de janvier 2027) et prochain Eurobaromètre standard (printemps 2027).
+        </li>
+      </ul>
+      <p class="text-xs text-ink-subtle pt-2 border-t border-border">
+        Ce guide est statique et n’intègre aucun formulaire de collecte de données personnelles. Pour signaler une erreur ou proposer une question, utilisez les tickets du dépôt source du projet.
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const sel = document.getElementById('faits-theme-select') as HTMLSelectElement | null;
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-fait-card]'));
+    sel?.addEventListener('change', () => {
+      const val = sel.value;
+      cards.forEach((c) => {
+        c.hidden = !(val === 'all' || c.dataset.theme === val);
+      });
+    });
+  </script>
+</BaseLayout>

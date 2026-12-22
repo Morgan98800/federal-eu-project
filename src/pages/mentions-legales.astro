@@ -1,0 +1,49 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { LAST_VERIFIED_DATE } from '../utils/labels';
+---
+
+<BaseLayout
+  title="Mentions légales — Atlas civique"
+  description="Mentions légales du guide indépendant Atlas civique, statut éditorial, règles sur l’emblème européen (JOUE C 271/04) et licences ouvertes."
+>
+  <article class="container-atlas py-10 sm:py-14 max-w-3xl space-y-8">
+    <header class="space-y-3 border-b border-border pb-6">
+      <h1 class="font-editorial text-3xl sm:text-4xl font-semibold text-ink">Mentions légales</h1>
+      <p class="text-sm text-ink-muted">Dernière mise à jour : {LAST_VERIFIED_DATE}</p>
+    </header>
+
+    <section class="prose-atlas space-y-3">
+      <h2 class="font-editorial text-2xl font-semibold text-ink">Indépendance éditoriale</h2>
+      <p>
+        <strong>Atlas civique — Comprendre l’Europe fédérale</strong> est un projet éditorial et pédagogique indépendant. Il n’a aucun lien institutionnel, financier ou juridique avec l’Union européenne, la Commission européenne, le Parlement européen, le Conseil ou le Conseil de l’Europe.
+      </p>
+    </section>
+
+    <section class="prose-atlas space-y-3">
+      <h2 class="font-editorial text-2xl font-semibold text-ink">Édition et hébergement (LCEN)</h2>
+      <p>
+        Conformément à la loi française pour la confiance dans l’économie numérique (LCEN, loi n° 2004-575), ce site est édité à titre non professionnel par un particulier ayant choisi de conserver l’anonymat public tout en transmettant ses éléments d’identification à l’hébergeur.
+      </p>
+      <p>
+        Le site est conçu comme une application entièrement statique (HTML, CSS et JavaScript générés avec Astro), destinée à être hébergée sur une plateforme statique telle que GitHub Pages (GitHub, Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, États-Unis).
+      </p>
+    </section>
+
+    <section class="prose-atlas space-y-3">
+      <h2 class="font-editorial text-2xl font-semibold text-ink">Usage de l’emblème européen</h2>
+      <p>
+        Conformément à l’accord administratif publié au Journal officiel de l’Union européenne le 8 septembre 2012 (JOUE C 271/04), toute reproduction éventuelle de l’emblème européen est encadrée afin de ne créer aucune confusion avec un site officiel. Par choix de clarté, <strong>Atlas civique n’utilise pas le drapeau européen dans son logo</strong> et affiche son propre motif à quatre strates territoriales (commune, région, État, Europe).
+      </p>
+    </section>
+
+    <section class="prose-atlas space-y-3">
+      <h2 class="font-editorial text-2xl font-semibold text-ink">Propriété intellectuelle et licences</h2>
+      <ul>
+        <li><strong>Code source :</strong> licence MIT (voir le fichier <code>LICENSE-CODE</code> du dépôt).</li>
+        <li><strong>Textes éditoriaux et fiches FAQ :</strong> licence Creative Commons Attribution – Partage dans les Mêmes Conditions 4.0 International (CC BY-SA 4.0, voir <code>LICENSE-CONTENT</code>).</li>
+        <li><strong>Documents et statistiques cités :</strong> traités de l’UE, arrêts de la CJUE, rapports du Parlement européen, Eurobaromètres, comptes de l’AFF suisse et publications du CBO restent la propriété de leurs auteurs respectifs.</li>
+      </ul>
+    </section>
+  </article>
+</BaseLayout>

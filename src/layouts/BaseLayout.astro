@@ -1,0 +1,226 @@
+---
+import '../styles/global.css';
+import SearchModal from '../components/SearchModal.astro';
+import { LAST_VERIFIED_DATE, withBase } from '../utils/labels';
+
+interface Props {
+  title: string;
+  description: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
+}
+
+const {
+  title,
+  description,
+  ogType = 'website',
+  jsonLd,
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const currentPath = Astro.url.pathname;
+
+const navItems = [
+  { href: withBase('/'), label: 'Accueil' },
+  { href: withBase('/qui-decide-quoi/'), label: 'Qui décide quoi ?' },
+  { href: withBase('/argent/'), label: 'L’argent' },
+  { href: withBase('/pour-contre/'), label: 'Pour / Contre' },
+  { href: withBase('/idees-recues/'), label: 'Idées reçues' },
+  { href: withBase('/histoire/'), label: 'Histoire' },
+  { href: withBase('/faq/'), label: 'FAQ' },
+  { href: withBase('/sources/'), label: 'Sources' },
+];
+
+const homePath = withBase('/');
+function isActive(href: string): boolean {
+  if (href === homePath) return currentPath === homePath || currentPath === homePath.replace(/\/$/, '');
+  return currentPath.startsWith(href);
+}
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#1F5143" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Aller au contenu principal</a>
+
+    <!-- Bandeau discret d'indépendance (conformité accord JOUE C 271/04) -->
+    <div class="bg-surface-soft border-b border-border text-xs text-ink-muted">
+      <div class="container-atlas py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <span>
+          Guide indépendant et sourcé — sans lien avec les institutions de l’Union européenne.
+        </span>
+        <span class="text-ink-subtle">Données vérifiées au {LAST_VERIFIED_DATE}</span>
+      </div>
+    </div>
+
+    <header class="bg-surface border-b border-border sticky top-0 z-40">
+      <div class="container-atlas py-3 flex items-center justify-between gap-3">
+        <!-- Logo Atlas civique : motif des 4 niveaux territoriaux (aucune étoile officielle UE) -->
+        <a href={withBase('/')} class="flex items-center gap-3 shrink-0 group min-h-[44px]" aria-label="Atlas civique — retour à l’accueil">
+          <svg
+            width="30"
+            height="30"
+            viewBox="0 0 30 30"
+            fill="none"
+            aria-hidden="true"
+            class="shrink-0"
+          >
+            <rect x="2" y="2" width="26" height="5" rx="1.5" fill="#1F5143" />
+            <rect x="2" y="9" width="26" height="5" rx="1.5" fill="#9A5B13" />
+            <rect x="2" y="16" width="26" height="5" rx="1.5" fill="#2E7473" />
+            <rect x="2" y="23" width="26" height="5" rx="1.5" fill="#5B7A69" />
+          </svg>
+          <span class="leading-tight">
+            <span class="block font-editorial font-semibold text-lg text-ink group-hover:text-forest transition-colors">
+              Atlas civique
+            </span>
+            <span class="block text-xs text-ink-muted">Comprendre l’Europe fédérale</span>
+          </span>
+        </a>
+
+        <!-- Navigation ordinateur -->
+        <nav aria-label="Navigation principale" class="hidden lg:flex items-center gap-0.5">
+          {navItems.map((item) => (
+            <a
+              href={item.href}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              class={`px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+                isActive(item.href)
+                  ? 'bg-forest-tint text-forest font-semibold'
+                  : 'text-ink-muted hover:text-ink hover:bg-surface-soft'
+              }`}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <!-- Actions droite -->
+        <div class="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            data-open-search
+            class="min-h-[44px] min-w-[44px] px-3 rounded-lg border border-border-strong bg-paper hover:border-forest hover:bg-forest-tint/50 text-sm font-medium text-ink flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            aria-label="Rechercher dans le guide (raccourci / ou Ctrl+K)"
+          >
+            <svg class="w-4 h-4 text-forest" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <path d="m21 21-4.3-4.3"></path>
+            </svg>
+            <span class="hidden sm:inline">Rechercher</span>
+          </button>
+
+          <button
+            type="button"
+            id="mobile-menu-toggle"
+            class="lg:hidden min-h-[44px] min-w-[44px] px-2.5 rounded-lg border border-border-strong bg-surface text-ink flex items-center justify-center cursor-pointer"
+            aria-expanded="false"
+            aria-controls="mobile-nav-panel"
+            aria-label="Ouvrir le menu de navigation"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Menu mobile / tablette -->
+      <nav
+        id="mobile-nav-panel"
+        aria-label="Navigation principale mobile"
+        hidden
+        class="lg:hidden border-t border-border bg-surface"
+      >
+        <div class="container-atlas py-3 grid grid-cols-1 sm:grid-cols-2 gap-1">
+          {navItems.map((item) => (
+            <a
+              href={item.href}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+              class={`min-h-[44px] px-3 py-2.5 rounded-lg text-sm font-medium flex items-center ${
+                isActive(item.href)
+                  ? 'bg-forest-tint text-forest font-semibold'
+                  : 'text-ink hover:bg-surface-soft'
+              }`}
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+      </nav>
+    </header>
+
+    <main id="main-content" class="flex-1" data-pagefind-body>
+      <slot />
+    </main>
+
+    <footer class="mt-16 border-t border-border bg-surface">
+      <div class="container-atlas py-10">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div class="space-y-2">
+            <p class="font-editorial font-semibold text-lg text-ink">Atlas civique</p>
+            <p class="text-sm text-ink-muted max-w-sm">
+              Guide pédagogique indépendant sur l’Europe fédérale. Chaque affirmation distingue les faits établis, les propositions politiques et les débats ouverts.
+            </p>
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-sm font-semibold text-ink">Explorer</p>
+            <ul class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm text-ink-muted">
+              <li><a href={withBase('/qui-decide-quoi/')} class="hover:text-forest hover:underline">Qui décide quoi ?</a></li>
+              <li><a href={withBase('/argent/')} class="hover:text-forest hover:underline">L’argent</a></li>
+              <li><a href={withBase('/pour-contre/')} class="hover:text-forest hover:underline">Pour / Contre</a></li>
+              <li><a href={withBase('/idees-recues/')} class="hover:text-forest hover:underline">Idées reçues</a></li>
+              <li><a href={withBase('/histoire/')} class="hover:text-forest hover:underline">Histoire</a></li>
+              <li><a href={withBase('/faq/')} class="hover:text-forest hover:underline">FAQ (52 questions)</a></li>
+            </ul>
+          </div>
+
+          <div class="space-y-2">
+            <p class="text-sm font-semibold text-ink">Transparence</p>
+            <ul class="space-y-1.5 text-sm text-ink-muted">
+              <li><a href={withBase('/sources/')} class="hover:text-forest hover:underline">Sources et méthode</a></li>
+              <li><a href={withBase('/mentions-legales/')} class="hover:text-forest hover:underline">Mentions légales</a></li>
+              <li><a href={withBase('/confidentialite/')} class="hover:text-forest hover:underline">Confidentialité (zéro traceur)</a></li>
+            </ul>
+            <p class="text-xs text-ink-subtle pt-1">
+              Code : MIT · Textes : CC BY-SA 4.0 · Vérifié au {LAST_VERIFIED_DATE}.
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <SearchModal />
+
+    <script>
+      const toggle = document.getElementById('mobile-menu-toggle');
+      const panel = document.getElementById('mobile-nav-panel');
+      toggle?.addEventListener('click', () => {
+        if (!panel) return;
+        const isHidden = panel.hidden;
+        panel.hidden = !isHidden;
+        toggle.setAttribute('aria-expanded', String(isHidden));
+        toggle.setAttribute('aria-label', isHidden ? 'Fermer le menu de navigation' : 'Ouvrir le menu de navigation');
+      });
+    </script>
+  </body>
+</html>

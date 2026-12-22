@@ -1,0 +1,78 @@
+---
+import { OPINION_DATA } from '../../scripts/viz-opinion';
+import EpistemicBadge from '../EpistemicBadge.astro';
+---
+
+<section class="card-paper p-5 sm:p-6 space-y-4" data-opinion-viz aria-labelledby="viz-opinion-heading">
+  <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+    <div>
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 id="viz-opinion-heading" class="font-editorial text-2xl font-semibold text-ink">
+          Que pensent les Européens&nbsp;? (2026)
+        </h2>
+        <EpistemicBadge code="F" compact />
+      </div>
+      <p class="text-xs sm:text-sm text-ink-muted mt-0.5">
+        Eurobaromètres standard 105 &amp; 106, Parlement européen (automne 2026) et ECFR (mai 2026).
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <div class="segmented-group" role="group" aria-label="Filtrer les enquêtes">
+        <button type="button" data-op-filter="all" aria-pressed="true" class="segmented-btn">Tous</button>
+        <button type="button" data-op-filter="eb" aria-pressed="false" class="segmented-btn">Eurobaromètre</button>
+        <button type="button" data-op-filter="pe-ecfr" aria-pressed="false" class="segmented-btn">PE &amp; ECFR</button>
+      </div>
+
+      <div class="segmented-group" role="tablist" aria-label="Vue graphique ou tableau">
+        <button type="button" role="tab" aria-selected="true" data-op-tab="chart" class="segmented-btn">Graphique</button>
+        <button type="button" role="tab" aria-selected="false" data-op-tab="table" class="segmented-btn">Tableau</button>
+      </div>
+    </div>
+  </div>
+
+  <div data-op-panel="chart" class="space-y-4">
+    <div data-opinion-host class="w-full overflow-x-auto"></div>
+  </div>
+
+  <div data-op-panel="table" hidden>
+    <div class="table-wrap">
+      <table class="table-atlas">
+        <caption class="sr-only">Indicateurs d’opinion publique européenne mesurés en 2026.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Indicateur</th>
+            <th scope="col">Part</th>
+            <th scope="col">Enquête</th>
+            <th scope="col">Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {OPINION_DATA.map((row) => (
+            <tr data-op-row data-group={row.group}>
+              <th scope="row" class="font-medium text-ink whitespace-normal">{row.label}</th>
+              <td class="font-bold text-ink whitespace-nowrap">{row.value}&nbsp;%</td>
+              <td class="text-ink-muted">{row.source}</td>
+              <td class="text-xs text-ink-subtle whitespace-nowrap">{row.date}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Avertissement méthodologique intégré -->
+  <div class="rounded-lg bg-ochre-tint/65 border border-ochre-border px-4 py-3 text-xs text-ink space-y-1">
+    <p class="font-semibold text-ep-debat-ink">Attention : soutenir une politique ≠ vouloir une fédération</p>
+    <p class="text-ink-muted max-w-none">
+      L’Eurobaromètre ne pose <strong>pas</strong> la question «&nbsp;Êtes-vous pour une Europe fédérale&nbsp;?&nbsp;». Les chiffres varient fortement selon les pays. (Le sondage Odoxa de déc. 2021 à 58&nbsp;% en France est ancien et relayé par une source militante ; l’analyse Delors 2026 à 61&nbsp;% est citée via source secondaire.)
+    </p>
+  </div>
+</section>
+
+<script>
+  import { initOpinionChart } from '../../scripts/viz-opinion';
+  document.querySelectorAll<HTMLElement>('[data-opinion-viz]').forEach((el) => {
+    initOpinionChart(el);
+  });
+</script>

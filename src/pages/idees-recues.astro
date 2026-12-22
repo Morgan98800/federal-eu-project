@@ -1,0 +1,93 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EpistemicBadge from '../components/EpistemicBadge.astro';
+import { MYTHS_DATA } from '../data/myths';
+import { withBase } from '../utils/labels';
+---
+
+<BaseLayout
+  title="Idées reçues vérifiées — Atlas civique"
+  description="Neuf idées reçues sur l’Europe fédérale (langues, nationalité, impôts, retraites, armée, sortie) passées au crible des faits, des propositions et des débats ouverts."
+>
+  <div class="container-atlas py-10 sm:py-14 space-y-8">
+    <header class="max-w-3xl space-y-4">
+      <div class="flex flex-wrap items-center gap-2">
+        <EpistemicBadge code="F" compact />
+        <EpistemicBadge code="P" compact />
+        <EpistemicBadge code="D" compact />
+      </div>
+      <h1 class="font-editorial text-3xl sm:text-5xl font-semibold text-ink">
+        Neuf idées reçues passées au crible
+      </h1>
+      <p class="text-lg text-ink-muted leading-relaxed">
+        Certaines craintes reposent sur des faits inexacts, d’autres pointent de vrais débats politiques encore ouverts. Filtrez selon la nature de la réponse.
+      </p>
+    </header>
+
+    <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrer les idées reçues par étiquette">
+      {[
+        { id: 'all', label: 'Toutes (9)' },
+        { id: 'F', label: 'Fait établi' },
+        { id: 'P', label: 'Proposition' },
+        { id: 'D', label: 'Débat ouvert' },
+      ].map((btn, i) => (
+        <button
+          type="button"
+          data-myth-filter={btn.id}
+          aria-pressed={i === 0 ? 'true' : 'false'}
+          class={`min-h-[42px] px-4 rounded-full text-sm font-semibold border cursor-pointer transition-colors ${
+            i === 0
+              ? 'bg-forest text-white border-forest'
+              : 'bg-surface text-ink border-border hover:border-forest'
+          }`}
+        >
+          {btn.label}
+        </button>
+      ))}
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="myths-grid">
+      {MYTHS_DATA.map((item) => (
+        <article
+          class="card-paper p-5 flex flex-col gap-3"
+          data-myth-card
+          data-etiquette={item.etiquette}
+        >
+          <div class="flex items-center justify-between gap-2">
+            <EpistemicBadge code={item.etiquette} compact />
+          </div>
+          <h2 class="font-editorial text-xl font-semibold text-ink">{item.idee}</h2>
+          <p class="text-sm text-ink-muted leading-relaxed flex-1">{item.verite}</p>
+          <div class="pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-ink-subtle">Source : {item.source}</span>
+            <a href={withBase(`/faq/${item.faqSlug}/`)} class="font-semibold text-forest hover:underline">
+              Lire la fiche
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+
+  <script>
+    const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-myth-filter]'));
+    const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-myth-card]'));
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const filter = btn.dataset.mythFilter || 'all';
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.className = active
+            ? 'min-h-[42px] px-4 rounded-full text-sm font-semibold border cursor-pointer transition-colors bg-forest text-white border-forest'
+            : 'min-h-[42px] px-4 rounded-full text-sm font-semibold border cursor-pointer transition-colors bg-surface text-ink border-border hover:border-forest';
+        });
+        cards.forEach((card) => {
+          const match = filter === 'all' || card.dataset.etiquette === filter;
+          card.hidden = !match;
+        });
+      });
+    });
+  </script>
+</BaseLayout>
