@@ -1,26 +1,57 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import InlineSearch from '../components/InlineSearch.astro';
-import HeroPreview from '../components/HeroPreview.astro';
-import EpistemicBadge from '../components/EpistemicBadge.astro';
-import { getCollection } from 'astro:content';
-import { withBase } from '../utils/labels';
+import '@fontsource-variable/newsreader';
+import '@fontsource-variable/public-sans';
+import { withBase, LAST_VERIFIED_DATE } from '../utils/labels';
 
-const allFaqs = (await getCollection('faq')).sort((a, b) => a.data.ordre - b.data.ordre);
-const quickFaqs = allFaqs.filter((f) =>
-  [
-    'cest-quoi-une-europe-federale',
-    'ou-en-est-le-budget-2028-2034',
-    'existe-t-il-une-armee-europeenne',
-    'faudra-t-il-parler-anglais',
-  ].includes(f.id)
-);
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
-const doors = [
-  { href: withBase('/qui-decide-quoi/'), title: 'Qui décide quoi ?', desc: 'Matrice interactive D3 sur 18 domaines (2026 vs fédéral).', meta: 'Visualisation' },
-  { href: withBase('/argent/'), title: 'L’argent et SAFE', desc: 'Budgets comparés, négociation 2028–2034 et prêts défense.', meta: '2 graphiques' },
-  { href: withBase('/pour-contre/'), title: 'Pour, contre, sondages', desc: 'Débat équilibré, 4 alternatives et Eurobaromètre 2026.', meta: 'Opinion 2026' },
-  { href: withBase('/faq/'), title: 'FAQ (52 questions)', desc: 'Index compact et recherche hors ligne instantanée.', meta: 'Recherche' },
+const POUR = [
+  'Peser plus lourd',
+  'Décider plus vite',
+  'Plus de démocratie',
+  'De vrais moyens',
+];
+
+const CONTRE = [
+  'Pas de peuple européen unique',
+  'Des décisions plus lointaines',
+  'Des petits pays en minorité',
+  'Des transferts contestés',
+];
+
+const CARTES = [
+  {
+    idee: 'On perdrait notre langue',
+    verdict: 'Faux.',
+    detail: 'L’UE a 24 langues officielles. La Suisse, la Belgique et le Canada sont des fédérations à plusieurs langues.',
+  },
+  {
+    idee: 'On paierait plus d’impôts',
+    verdict: 'Ça dépend.',
+    detail: 'Un budget européen plus gros peut remplacer des dépenses nationales, ou s’y ajouter. C’est un choix politique.',
+  },
+  {
+    idee: 'Une armée européenne remplacerait la nôtre',
+    verdict: 'Pas aujourd’hui.',
+    detail: 'Il existe 27 armées nationales. Dans une fédération, la défense deviendrait commune : c’est très discuté.',
+  },
+  {
+    idee: 'Bruxelles décide de tout',
+    verdict: 'Faux.',
+    detail: 'L’école, les hôpitaux et les retraites restent décidés dans chaque pays.',
+  },
+  {
+    idee: 'On ne pourrait plus sortir',
+    verdict: 'Pas tranché.',
+    detail: 'Aujourd’hui, on peut quitter l’UE (art. 50). Dans une fédération, la règle serait à écrire dans la constitution.',
+  },
+];
+
+const IDEES = [
+  { nom: 'Une armée européenne ?', q: 'armée européenne' },
+  { nom: 'Budget 2028–2034 ?', q: 'budget 2028' },
+  { nom: 'C’est quoi le veto ?', q: 'veto' },
+  { nom: 'Peut-on sortir ?', q: 'sortir' },
 ];
 
 const jsonLd = {
@@ -28,164 +59,870 @@ const jsonLd = {
   '@type': 'WebSite',
   name: 'Atlas civique — Comprendre l’Europe fédérale',
   inLanguage: 'fr-FR',
-  description: 'Guide indépendant, sourcé et équilibré en français pour comprendre ce qu’est une Europe fédérale.',
+  description: 'Atlas 3D interactif et guide sourcé en français pour comprendre l’Europe fédérale : compétences, budget, débat et 52 questions vérifiées.',
 };
 ---
 
-<BaseLayout
-  title="Atlas civique — Comprendre l’Europe fédérale simplement"
-  description="Guide indépendant, sourcé et équilibré en français pour comprendre l’Europe fédérale, ce qui existe déjà, les propositions et les débats. Données vérifiées au 22 décembre 2026."
-  jsonLd={jsonLd}
->
-  <!-- Hero 2 colonnes : éditorial à gauche, aperçu interactif à droite -->
-  <section class="border-b border-border bg-surface">
-    <div class="container-atlas py-10 sm:py-14 lg:py-16">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-        <div class="lg:col-span-7 space-y-5">
-          <div class="flex flex-wrap items-center gap-2 text-xs text-ink-muted">
-            <EpistemicBadge code="F" compact />
-            <EpistemicBadge code="P" compact />
-            <EpistemicBadge code="D" compact />
-          </div>
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Atlas civique — L’Europe fédérale expliquée en 3D et avec des sources</title>
+    <meta
+      name="description"
+      content="Explorez l’Europe fédérale en relief 3D : qui décide quoi, taille comparée des budgets, balance pour/contre, vrai ou faux et 52 questions sourcées au 22 décembre 2026."
+    />
+    <link rel="canonical" href={canonicalURL} />
+    <meta property="og:title" content="Atlas civique — Comprendre l’Europe fédérale" />
+    <meta property="og:description" content="Le pour, le contre et les faits en 3D et en mots simples. Données vérifiées au 22 décembre 2026." />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta name="theme-color" content="#0D231C" />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script is:inline src={withBase('/atlas3d/atlas3d.js')} defer></script>
 
-          <h1 class="font-editorial text-4xl sm:text-5xl font-semibold text-ink">
-            L’Europe fédérale, c’est quoi au juste&nbsp;?
-          </h1>
+    <style>
+      body {
+        margin: 0;
+        background: #0d231c;
+        color: #f3ecdd;
+        font-family: 'Public Sans Variable', 'Helvetica Neue', Arial, sans-serif;
+        font-size: 18px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      a {
+        color: #f3ecdd;
+      }
+      a:hover {
+        color: #e5b25d;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #e5b25d;
+        outline-offset: 3px;
+      }
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        z-index: 100;
+        background: #e5b25d;
+        color: #10241d;
+        padding: 12px 20px;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .skip-link:focus {
+        left: 0;
+      }
+      .voile {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      .colle {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+      }
+      .colle canvas {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100vh;
+        opacity: 0;
+        transition: opacity 1.2s ease;
+      }
+      .pret canvas {
+        opacity: 1 !important;
+      }
+      .hero,
+      .niv {
+        height: min(100vh, 1400px);
+        min-height: 640px;
+        overflow: hidden;
+      }
+      @media (min-height: 1601px) {
+        .hero,
+        .niv {
+          height: 1000px;
+        }
+      }
+      .titre {
+        font-size: min(9vw, 14.4vh, 176px);
+      }
+      @media (min-height: 1601px) {
+        .titre {
+          font-size: min(9vw, 140px);
+        }
+      }
+      .affiche {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        pointer-events: none;
+        transition: opacity 0.9s ease;
+      }
+      .pret .affiche {
+        opacity: 0;
+      }
+      .puce {
+        position: absolute;
+        left: 0;
+        top: 0;
+        visibility: hidden;
+        white-space: nowrap;
+        padding: 5px 10px 6px;
+        border-radius: 3px;
+        background: #f3ecdd;
+        color: #10241d;
+        font-size: 15px;
+        line-height: 1.2;
+        font-weight: 600;
+        box-shadow: 0 6px 16px rgba(4, 14, 10, 0.45);
+        transition: background-color 0.5s;
+      }
+      .puce[data-monte='1'] {
+        background: #e9b55b;
+      }
+      .etage {
+        position: absolute;
+        left: 0;
+        top: 0;
+        visibility: hidden;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 18px;
+        font-weight: 600;
+        color: #f3ecdd;
+        text-shadow: 0 1px 10px rgba(6, 20, 15, 0.9);
+      }
+      .etage i {
+        display: block;
+        width: 44px;
+        height: 1px;
+        background: rgba(243, 236, 221, 0.55);
+      }
+      .val {
+        position: absolute;
+        left: 0;
+        top: 0;
+        visibility: hidden;
+        white-space: nowrap;
+      }
+      .bascule button {
+        transition: background-color 0.3s, color 0.3s;
+      }
+      .arg {
+        transition: color 0.25s;
+      }
+      .arg .rond {
+        transition: background-color 0.25s, transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+      }
+      .arg[aria-pressed='true'] .rond {
+        transform: scale(1.18);
+      }
+      .eventail {
+        --pas: min(19.6vw, 288px);
+        perspective: 1900px;
+        perspective-origin: 50% 40%;
+      }
+      .carte {
+        transition: transform 0.8s cubic-bezier(0.2, 0.85, 0.2, 1);
+      }
+      .carte:hover {
+        --leve: -22px;
+      }
+      .tourne {
+        transition: transform 0.8s cubic-bezier(0.3, 0.75, 0.2, 1);
+        transform-style: preserve-3d;
+      }
+      .face {
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+      }
+      .cherche:focus-within {
+        outline: 3px solid #e5b25d;
+        outline-offset: 3px;
+      }
+      .cherche input {
+        outline: none !important;
+      }
+      @keyframes deplie {
+        from {
+          transform: perspective(900px) rotateX(-64deg);
+          opacity: 0;
+        }
+        to {
+          transform: none;
+          opacity: 1;
+        }
+      }
+      .reponse {
+        transform-origin: 50% 0;
+        animation: deplie 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      .lien-profond {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 14px;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: underline;
+        text-decoration-color: rgba(229, 178, 93, 0.72);
+        text-underline-offset: 5px;
+      }
+      .lien-profond-sombre {
+        color: #10241d;
+        text-decoration-color: rgba(16, 36, 29, 0.55);
+      }
+      .lien-profond-sombre:hover {
+        color: #1f5143;
+      }
+      .badge-ep {
+        display: inline-flex;
+        align-items: center;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 4px 10px;
+        border-radius: 999px;
+      }
+      .badge-fait {
+        background: #e6f3ee;
+        color: #18543f;
+      }
+      .badge-prop {
+        background: #eceff8;
+        color: #2f3f7a;
+      }
+      .badge-debat {
+        background: #fdf3e3;
+        color: #854706;
+      }
+      .nuit-other-link {
+        display: inline-block;
+        font-size: 14px;
+        color: #1f5143;
+        font-weight: 600;
+        text-decoration: underline;
+        margin-right: 16px;
+        margin-top: 6px;
+      }
+      .nuit-other-link:hover {
+        color: #10241d;
+      }
+      .pill-nav {
+        padding: 6px 14px;
+        border-radius: 999px;
+        border: 1px solid rgba(243, 236, 221, 0.32);
+        background: rgba(13, 35, 28, 0.45);
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .pill-nav:hover {
+        border-color: #e5b25d;
+        color: #e5b25d;
+      }
+      @media (max-width: 1120px) {
+        .liens-ancres {
+          display: none !important;
+        }
+      }
+      @media (max-width: 820px) {
+        .affiche {
+          opacity: 0;
+        }
+        .panne .affiche {
+          opacity: 1;
+        }
+        .aff-hero {
+          top: auto !important;
+          height: 52% !important;
+          object-position: 78% 60%;
+        }
+        .aff-niv {
+          object-fit: contain !important;
+          width: 150% !important;
+          left: -30% !important;
+          height: 78% !important;
+        }
+        .aff-pieces {
+          top: auto !important;
+          bottom: 70px !important;
+          left: -38% !important;
+          width: 156% !important;
+          height: auto !important;
+        }
+        .aff-nuit {
+          top: auto !important;
+          height: 60% !important;
+        }
+        .marge {
+          padding-left: 22px !important;
+          padding-right: 22px !important;
+        }
+        .titre {
+          font-size: min(15.6vw, 9.6vh);
+        }
+        .hero-txt {
+          padding-top: 88px !important;
+        }
+        .panneau {
+          position: absolute !important;
+          left: 22px !important;
+          right: 22px !important;
+          top: auto !important;
+          bottom: 22px !important;
+          width: auto !important;
+          transform: none !important;
+        }
+        .puce {
+          font-size: 12.5px;
+          padding: 3px 7px 4px;
+        }
+        .etage {
+          font-size: 13px;
+          gap: 0;
+          padding: 2px 7px 3px;
+          margin-left: -6px;
+          border-radius: 3px;
+          background: rgba(13, 35, 28, 0.74);
+        }
+        .etage i {
+          display: none;
+        }
+        .argent {
+          height: 740px !important;
+        }
+        .valeur {
+          font-size: 44px !important;
+        }
+        .nom {
+          font-size: 14px !important;
+        }
+        .peser {
+          grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+          gap: 14px 18px !important;
+          margin-top: 0 !important;
+          align-items: start !important;
+        }
+        .peser > div:nth-child(2) {
+          order: -1;
+          grid-column: 1 / -1;
+        }
+        .peser .toile {
+          height: 310px !important;
+        }
+        .peser p {
+          font-size: 21px !important;
+          min-height: 58px !important;
+        }
+        .arg {
+          font-size: 18px !important;
+          gap: 10px !important;
+          min-height: 60px !important;
+        }
+        .arg .rond {
+          width: 15px !important;
+          height: 15px !important;
+        }
+        .eventail {
+          display: flex !important;
+          overflow-x: auto;
+          gap: 16px;
+          scroll-snap-type: x mandatory;
+          padding: 20px 22px 34px !important;
+          height: auto !important;
+          perspective: none;
+        }
+        .carte {
+          position: relative !important;
+          left: auto !important;
+          top: auto !important;
+          margin: 0 !important;
+          flex: none;
+          scroll-snap-align: center;
+          transform: none !important;
+        }
+        .fin {
+          height: 980px !important;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .reponse {
+          animation: none;
+        }
+        .carte,
+        .tourne,
+        .colle canvas {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a href="#ouverture" class="skip-link">Aller au contenu principal</a>
 
-          <p class="text-base sm:text-lg text-ink-muted leading-relaxed max-w-[54ch]">
-            Plus de pouvoir à Bruxelles, ou plus de démocratie&nbsp;? Ici, on explique simplement, avec des sources, le pour comme le contre. À vous de vous faire un avis.
-          </p>
-
-          <div class="pt-1 space-y-2">
-            <InlineSearch />
-            <p class="text-xs text-ink-subtle">
-              Recherche locale sans traceur. Essayez :
-              <button type="button" data-open-search class="underline hover:text-forest cursor-pointer ml-1">veto</button>,
-              <button type="button" data-open-search class="underline hover:text-forest cursor-pointer ml-1">budget 2028</button>,
-              <button type="button" data-open-search class="underline hover:text-forest cursor-pointer ml-1">SAFE</button>,
-              <button type="button" data-open-search class="underline hover:text-forest cursor-pointer ml-1">Draghi</button>.
-            </p>
+    <div id="atlas-racine" style="width: 100%; background: #0D231C; color: #F3ECDD;" data-pagefind-body>
+      <!-- SECTION 1 + 2 : HERO + ATLAS 3D EN RELIEF (4 STRATES) -->
+      <section id="atlas-section" style="position: relative; background: #0D231C">
+        <div class="voile" style="z-index: 0">
+          <div class="colle" id="atlas-colle1">
+            <div
+              class="fond"
+              id="atlas-fond"
+              style="position: absolute; left: 0; top: 0; width: 100%; height: 100vh; background: radial-gradient(78% 74% at 56% 44%, #1F4F40 0%, #14362B 50%, #0D231C 100%)"
+            ></div>
+            <canvas id="atlas-mer" aria-hidden="true"></canvas>
           </div>
         </div>
 
-        <div class="lg:col-span-5">
-          <HeroPreview />
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Bandeau éditorial des 3 repères chiffrés (sans cartes lourdes) -->
-  <section class="border-b border-border bg-paper" aria-labelledby="chiffres-2026">
-    <h2 id="chiffres-2026" class="sr-only">Trois repères chiffrés au 22 décembre 2026</h2>
-    <div class="container-atlas py-7">
-      <div class="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
-        <div class="py-3 md:py-0 md:pr-6 space-y-1">
-          <div class="flex items-baseline justify-between gap-2">
-            <span class="font-editorial text-3xl font-semibold text-forest" data-motion-count="1.26" data-motion-decimals="2" data-motion-suffix=" %">1,26&nbsp;%</span>
-            <EpistemicBadge code="P" compact />
+        <div class="voile" style="z-index: 2">
+          <div class="colle" id="atlas-colle2">
+            <canvas
+              id="atlas-canvas"
+              role="img"
+              aria-label="Atlas de l’Europe en relief : quatre plaques superposées, communes, régions, États et Europe"
+            ></canvas>
+            <span class="etage" id="niv-europe">Europe<i></i></span>
+            <span class="etage" id="niv-etats">États<i></i></span>
+            <span class="etage" id="niv-regions">Régions<i></i></span>
+            <span class="etage" id="niv-socle">Communes<i></i></span>
+            <span class="puce" id="sujet-monnaie">Monnaie</span>
+            <span class="puce" id="sujet-commerce">Commerce</span>
+            <span class="puce" id="sujet-armee">Armée</span>
+            <span class="puce" id="sujet-diplomatie">Diplomatie</span>
+            <span class="puce" id="sujet-impots">Impôts</span>
+            <span class="puce" id="sujet-impots2">Impôts</span>
+            <span class="puce" id="sujet-ecole">École</span>
+            <span class="puce" id="sujet-retraites">Retraites</span>
           </div>
-          <p class="text-sm font-semibold text-ink">du RNB proposé pour 2028–2034</p>
-          <p class="text-xs text-ink-muted">Contre 10,2 % du PIB pour la Confédération suisse. Discussion reportée à janvier 2027.</p>
         </div>
 
-        <div class="py-3 md:py-0 md:px-6 space-y-1">
-          <div class="flex items-baseline justify-between gap-2">
-            <span class="font-editorial text-3xl font-semibold text-forest" data-motion-count="49" data-motion-decimals="0" data-motion-suffix=" %">49&nbsp;%</span>
-            <EpistemicBadge code="F" compact />
-          </div>
-          <p class="text-sm font-semibold text-ink">confiance dans l’UE (automne 2026)</p>
-          <p class="text-xs text-ink-muted">53 % pour la Commission (record depuis 2004). Aucun sondage officiel sur le mot « fédéral ».</p>
-        </div>
+        <div class="hero" id="atlas-hero" style="position: relative; z-index: 1">
+          <img
+            class="affiche aff-hero"
+            src={withBase('/atlas3d/48a027d28dda8b3bda26095f10016c9e.webp')}
+            alt=""
+            style="z-index: -1"
+          />
 
-        <div class="py-3 md:py-0 md:pl-6 space-y-1">
-          <div class="flex items-baseline justify-between gap-2">
-            <span class="font-editorial text-3xl font-semibold text-forest" data-motion-count="21" data-motion-decimals="0">21</span>
-            <EpistemicBadge code="F" compact />
-          </div>
-          <p class="text-sm font-semibold text-ink">pays dans la zone euro (2026)</p>
-          <p class="text-xs text-ink-muted">Depuis l’entrée de la Bulgarie le 1er janvier 2026. Mario Draghi défend un « fédéralisme pragmatique ».</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- L'Europe fédérale en 30 secondes (3 colonnes aérées, zéro boîte) -->
-  <section class="container-atlas py-10 sm:py-12" aria-labelledby="en-30-secondes">
-    <div class="flex flex-wrap items-baseline justify-between gap-3 mb-6">
-      <h2 id="en-30-secondes" class="font-editorial text-2xl sm:text-3xl font-semibold text-ink">
-        En 30 secondes
-      </h2>
-      <a href={withBase('/idees-recues/')} class="text-sm font-semibold text-forest hover:underline">
-        Vérifier 9 idées reçues
-      </a>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 editorial-rule pt-6" data-motion-stagger>
-      <div class="space-y-1.5">
-        <p class="text-xs font-semibold text-eu-data">1. Aujourd’hui, un mélange</p>
-        <p class="text-sm text-ink leading-relaxed">
-          L’UE décide déjà comme une fédération pour l’euro, le commerce extérieur et la concurrence. Mais chaque pays garde le dernier mot pour l’armée, les impôts et la diplomatie.
-        </p>
-      </div>
-      <div class="space-y-1.5">
-        <p class="text-xs font-semibold text-forest">2. Ce que changerait une fédération</p>
-        <p class="text-sm text-ink leading-relaxed">
-          Un gouvernement européen élu et contrôlé par un Parlement gérerait quelques grands sujets communs. Pays, régions et communes garderaient écoles, santé, retraites, police et culture.
-        </p>
-      </div>
-      <div class="space-y-1.5">
-        <p class="text-xs font-semibold text-ochre">3. Pas pour demain</p>
-        <p class="text-sm text-ink leading-relaxed">
-          Passer à une fédération impose de changer les traités européens, donc l’accord des 27 États (souvent par révision constitutionnelle ou référendum).
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4 portes d'entrée + 4 questions directes -->
-  <section class="container-atlas pb-12 space-y-10" aria-labelledby="explorer-guide">
-    <div>
-      <h2 id="explorer-guide" class="font-editorial text-2xl sm:text-3xl font-semibold text-ink mb-5">
-        Explorer le guide
-      </h2>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5" data-motion-stagger>
-        {doors.map((d) => (
-          <a
-            href={d.href}
-            class="card-paper p-4 flex flex-col gap-1.5 hover:border-forest hover:bg-forest-tint/25 transition-colors group"
+          <nav
+            class="marge"
+            aria-label="Navigation principale"
+            style="position: absolute; z-index: 4; left: 0; right: 0; top: 0; padding: 22px 56px; display: flex; justify-content: space-between; align-items: center; gap: 20px; font-size: 16px; font-weight: 500"
           >
-            <span class="text-xs font-semibold text-forest">{d.meta}</span>
-            <h3 class="font-editorial text-xl font-semibold text-ink group-hover:text-forest">{d.title}</h3>
-            <p class="text-sm text-ink-muted">{d.desc}</p>
-          </a>
-        ))}
-      </div>
-    </div>
+            <a
+              href="#ouverture"
+              style="display: flex; align-items: center; gap: 12px; min-height: 44px; text-decoration: none; color: #F3ECDD; font-family: 'Newsreader Variable', Georgia, serif; font-size: 23px; font-weight: 600; letter-spacing: -0.01em"
+            >
+              <svg aria-hidden="true" width="28" height="28" viewBox="0 0 30 30">
+                <rect x="2" y="2" width="26" height="5" rx="1.5" fill="#9FD3BE"></rect>
+                <rect x="2" y="9" width="26" height="5" rx="1.5" fill="#E5B25D"></rect>
+                <rect x="2" y="16" width="26" height="5" rx="1.5" fill="#3F9B8E"></rect>
+                <rect x="2" y="23" width="26" height="5" rx="1.5" fill="#6E8F7D"></rect>
+              </svg>
+              Atlas civique
+            </a>
 
-    <div class="editorial-rule pt-8">
-      <div class="flex flex-wrap items-baseline justify-between gap-3 mb-4">
-        <h2 class="font-editorial text-2xl font-semibold text-ink">Questions directes</h2>
-        <a href={withBase('/faq/')} class="text-sm font-semibold text-forest hover:underline">
-          Parcourir les {allFaqs.length} questions
-        </a>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:gap-x-8">
-        {quickFaqs.map((faq) => (
-          <a
-            href={withBase(`/faq/${faq.id}/`)}
-            class="py-3.5 border-b border-border flex items-start justify-between gap-3 group"
-          >
-            <div class="space-y-1">
-              <p class="font-editorial font-semibold text-lg text-ink group-hover:text-forest leading-snug">
-                {faq.data.question}
-              </p>
-              <p class="text-xs text-ink-muted line-clamp-2">{faq.data.reponse_courte}</p>
+            <div style="display: flex; align-items: center; gap: 28px">
+              <div class="liens-ancres" style="display: flex; gap: 26px">
+                <a href="#decide" style="display: inline-flex; align-items: center; min-height: 44px; text-decoration: none">Qui décide</a>
+                <a href="#argent" style="display: inline-flex; align-items: center; min-height: 44px; text-decoration: none">L’argent</a>
+                <a href="#peser" style="display: inline-flex; align-items: center; min-height: 44px; text-decoration: none">Pour ou contre</a>
+                <a href="#cartes" style="display: inline-flex; align-items: center; min-height: 44px; text-decoration: none">Vrai ou faux</a>
+              </div>
+              <div style="display: flex; align-items: center; gap: 10px">
+                <a href={withBase('/faq/')} class="pill-nav">FAQ (52)</a>
+                <a href={withBase('/sources/')} class="pill-nav">Sources</a>
+              </div>
             </div>
-            <EpistemicBadge code={faq.data.etiquette} compact />
+          </nav>
+
+          <div id="ouverture" class="marge hero-txt" style="position: relative; padding: min(15vh, 150px) 56px 0">
+            <h1
+              class="titre"
+              style="margin: 0; font-family: 'Newsreader Variable', Georgia, serif; font-weight: 500; line-height: 0.9; letter-spacing: -0.038em; color: #F7F1E4"
+            >
+              L’Europe<br />fédérale,<br />c’est quoi<br />au juste&nbsp;?
+            </h1>
+            <p style="margin: 26px 0 0; max-width: 440px; font-size: 22px; line-height: 1.35; color: #D5DDD2; text-wrap: balance">
+              Le pour, le contre et les faits, en mots simples. Données vérifiées au {LAST_VERIFIED_DATE}.
+            </p>
+            <a
+              id="hero-jump-question"
+              href="#question"
+              style="margin-top: 26px; display: flex; align-items: center; gap: 14px; box-sizing: border-box; width: 100%; max-width: 420px; min-height: 60px; padding: 0 20px; border-radius: 6px; background: #F3ECDD; color: #3B4B43; font-size: 19px; text-decoration: none"
+            >
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#123A2F" stroke-width="2.2" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7"></circle>
+                <path d="m20.5 20.5-4.3-4.3"></path>
+              </svg>
+              Posez votre question (52 fiches)
+            </a>
+          </div>
+        </div>
+
+        <div id="atlas-ecart" aria-hidden="true"></div>
+
+        <div id="decide" style="position: relative">
+          <div class="niv" id="atlas-niv" style="position: sticky; top: 0">
+            <img class="affiche aff-niv" src={withBase('/atlas3d/72fae4f812944222082209e7f52807e7.webp')} alt="" loading="lazy" />
+            <h2
+              class="marge grand"
+              style="position: relative; z-index: 1; margin: 0; padding: min(9vh, 84px) 56px 0; font-family: 'Newsreader Variable', Georgia, serif; font-weight: 500; font-size: clamp(52px, 6.4vw, 124px); line-height: 0.94; letter-spacing: -0.035em; color: #F7F1E4"
+            >
+              Qui décide&nbsp;?
+            </h2>
+
+            <div class="panneau" style="position: absolute; z-index: 3; right: 44px; top: 50%; transform: translateY(-50%); width: 326px">
+              <div
+                class="bascule"
+                role="group"
+                aria-label="Choisir l’Europe affichée"
+                style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 8px; background: rgba(6,20,15,.62)"
+              >
+                <button
+                  id="btn-mode-actuel"
+                  type="button"
+                  aria-pressed="true"
+                  style="min-height: 48px; padding: 0 6px; border: 0; border-radius: 5px; background: #E5B25D; color: #10241D; font-size: 16px; font-weight: 600; cursor: pointer"
+                >
+                  Aujourd’hui
+                </button>
+                <button
+                  id="btn-mode-federal"
+                  type="button"
+                  aria-pressed="false"
+                  style="min-height: 48px; padding: 0 6px; border: 0; border-radius: 5px; background: transparent; color: #F3ECDD; font-size: 16px; font-weight: 600; cursor: pointer"
+                >
+                  Europe fédérale
+                </button>
+              </div>
+              <p
+                id="decide-legende"
+                aria-live="polite"
+                style="margin: 22px 0 0; min-height: 118px; font-family: 'Newsreader Variable', Georgia, serif; font-size: 24px; line-height: 1.28; color: #F3ECDD; text-wrap: pretty; text-shadow: 0 1px 14px rgba(6,20,15,.8)"
+              >
+                Vingt-sept pays, vingt-sept armées. L’Europe, elle, gère l’euro et le commerce.
+              </p>
+              <a href={withBase('/qui-decide-quoi/')} class="lien-profond">
+                Explorer les 18 domaines (matrice D3)
+              </a>
+            </div>
+          </div>
+          <div id="atlas-pause" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 3 : L'ARGENT (3 PILES DE PIÈCES 3D) -->
+      <section
+        id="argent"
+        class="argent"
+        style="position: relative; height: clamp(660px, 100vh, 880px); overflow: hidden; background: radial-gradient(90% 80% at 42% 34%, #F8F3E7 0%, #EFE6D3 58%, #E2D5BA 100%); color: #10241D"
+      >
+        <img class="affiche aff-pieces" src={withBase('/atlas3d/d0df1ec0043c50e2a790f54985b19f64.webp')} alt="" loading="lazy" />
+        <canvas
+          id="atlas-pieces"
+          role="img"
+          aria-label="Trois piles de pièces : une pour l’Union européenne, dix pour la Suisse, vingt-trois pour les États-Unis"
+          style="position: absolute; inset: 0; width: 100%; height: 100%"
+        ></canvas>
+        <div class="marge" style="position: relative; padding: 84px 56px 0; z-index: 2">
+          <h2
+            class="grand"
+            style="margin: 0; font-family: 'Newsreader Variable', Georgia, serif; font-weight: 500; font-size: clamp(52px, 6.4vw, 124px); line-height: 0.94; letter-spacing: -0.035em"
+          >
+            L’argent
+          </h2>
+          <p style="margin: 20px 0 0; max-width: 420px; font-size: 22px; line-height: 1.35; color: #33463D">
+            Sur 100&nbsp;€ de richesse produite, voici ce que pèse le budget commun.
+          </p>
+          <a href={withBase('/argent/')} class="lien-profond lien-profond-sombre">
+            Voir les budgets 2028–2034 et les prêts SAFE
           </a>
-        ))}
-      </div>
+        </div>
+        <span class="val valeur" id="val-0" style="font-family: 'Newsreader Variable', Georgia, serif; font-size: 76px; line-height: 1; font-weight: 500; letter-spacing: -0.03em">1&nbsp;€</span>
+        <span class="val valeur" id="val-1" style="font-family: 'Newsreader Variable', Georgia, serif; font-size: 76px; line-height: 1; font-weight: 500; letter-spacing: -0.03em">10&nbsp;€</span>
+        <span class="val valeur" id="val-2" style="font-family: 'Newsreader Variable', Georgia, serif; font-size: 76px; line-height: 1; font-weight: 500; letter-spacing: -0.03em">23&nbsp;€</span>
+        <span class="val nom" id="nom-0" style="font-size: 18px; font-weight: 600">Union européenne</span>
+        <span class="val nom" id="nom-1" style="font-size: 18px; font-weight: 600">Suisse</span>
+        <span class="val nom" id="nom-2" style="font-size: 18px; font-weight: 600">États-Unis</span>
+        <p class="marge" style="position: absolute; left: 0; bottom: 18px; margin: 0; padding: 0 56px; font-size: 14px; color: #4B5A51; z-index: 2">
+          Niveau fédéral. UE 2021–2027 : 1,13&nbsp;% du RNB (prop. 2028–2034 : 1,26&nbsp;%, reportée à jan. 2027). Suisse 2024 : 10,2&nbsp;% du PIB. États-Unis 2025 : 23,1&nbsp;% du PIB.
+        </p>
+      </section>
+
+      <!-- SECTION 4 : PESEZ VOUS-MÊME (BALANCE 3D EN LAITON) -->
+      <section
+        id="peser"
+        class="marge"
+        style="position: relative; padding: 92px 56px 84px; overflow: hidden; background: radial-gradient(70% 70% at 50% 46%, #3D877D 0%, #21574F 56%, #153E3A 100%)"
+      >
+        <h2
+          class="grand"
+          style="margin: 0; text-align: center; font-family: 'Newsreader Variable', Georgia, serif; font-weight: 500; font-size: clamp(52px, 6.4vw, 124px); line-height: 0.94; letter-spacing: -0.035em; color: #F7F1E4"
+        >
+          Pesez <span style="white-space: nowrap">vous-même</span>
+        </h2>
+
+        <div
+          class="peser"
+          style="margin-top: 30px; display: grid; grid-template-columns: minmax(0, 290px) minmax(0, 1fr) minmax(0, 290px); gap: 12px; align-items: center"
+        >
+          <div>
+            <h3 style="margin: 0 0 10px; font-size: 18px; font-weight: 600; color: #CFE6DC">Pour</h3>
+            {POUR.map((nom, i) => (
+              <button
+                type="button"
+                class="arg"
+                data-arg-col="0"
+                data-arg-idx={i}
+                aria-pressed="false"
+                style="display: flex; align-items: center; gap: 14px; width: 100%; min-height: 66px; padding: 8px 0; border: 0; border-top: 1px solid rgba(243,236,221,.28); background: none; text-align: left; font-family: 'Newsreader Variable', Georgia, serif; font-size: 23px; line-height: 1.15; font-weight: 500; color: #F7F1E4; cursor: pointer"
+              >
+                <span
+                  class="rond"
+                  aria-hidden="true"
+                  style="flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #E5B25D; box-sizing: border-box; background: rgba(0,0,0,0)"
+                ></span>
+                {nom}
+              </button>
+            ))}
+          </div>
+
+          <div style="position: relative; text-align: center">
+            <img
+              class="affiche toile"
+              src={withBase('/atlas3d/6966169b42cd08d2e9d8e75004c7366e.webp')}
+              alt=""
+              loading="lazy"
+              style="height: 600px; object-fit: contain"
+            />
+            <canvas
+              class="toile"
+              id="atlas-balance"
+              role="img"
+              aria-label="Balance en laiton qui penche selon les arguments choisis"
+              style="position: relative; display: block; width: 100%; height: 600px"
+            ></canvas>
+            <p
+              id="peser-verdict"
+              aria-live="polite"
+              style="margin: 0 auto; max-width: 520px; min-height: 76px; text-align: center; font-family: 'Newsreader Variable', Georgia, serif; font-size: 25px; line-height: 1.3; color: #F3ECDD; text-wrap: balance"
+            >
+              Touchez un argument pour le poser sur la balance.
+            </p>
+            <a href={withBase('/pour-contre/')} class="lien-profond">
+              Voir les sondages 2026 et les 4 alternatives
+            </a>
+          </div>
+
+          <div>
+            <h3 style="margin: 0 0 10px; font-size: 18px; font-weight: 600; color: #F2D9A8">Contre</h3>
+            {CONTRE.map((nom, i) => (
+              <button
+                type="button"
+                class="arg"
+                data-arg-col="1"
+                data-arg-idx={i}
+                aria-pressed="false"
+                style="display: flex; align-items: center; gap: 14px; width: 100%; min-height: 66px; padding: 8px 0; border: 0; border-top: 1px solid rgba(243,236,221,.28); background: none; text-align: left; font-family: 'Newsreader Variable', Georgia, serif; font-size: 23px; line-height: 1.15; font-weight: 500; color: #F7F1E4; cursor: pointer"
+              >
+                <span
+                  class="rond"
+                  aria-hidden="true"
+                  style="flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #E5B25D; box-sizing: border-box; background: rgba(0,0,0,0)"
+                ></span>
+                {nom}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 5 : VRAI OU FAUX ? (ÉVENTAIL DE CARTES 3D) -->
+      <section
+        id="cartes"
+        style="position: relative; padding: 92px 0 64px; overflow: hidden; background: radial-gradient(80% 90% at 50% 40%, #DDA653 0%, #C4873A 60%, #A66C28 100%); color: #10241D"
+      >
+        <h2
+          class="marge grand"
+          style="margin: 0; padding: 0 56px; text-align: center; font-family: 'Newsreader Variable', Georgia, serif; font-weight: 500; font-size: clamp(52px, 6.4vw, 124px); line-height: 0.94; letter-spacing: -0.035em"
+        >
+          Vrai ou faux&nbsp;?
+        </h2>
+
+        <div class="eventail" style="position: relative; height: 520px">
+          {CARTES.map((c, i) => (
+            <button
+              type="button"
+              class="carte"
+              data-flip-idx={i}
+              aria-pressed="false"
+              style="position: absolute; left: 50%; top: 86px; margin-left: -134px; width: 268px; height: 366px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer"
+            >
+              <span class="tourne" style="position: absolute; inset: 0; display: block">
+                <span
+                  class="face"
+                  style="position: absolute; inset: 0; box-sizing: border-box; padding: 26px 24px; display: flex; flex-direction: column; justify-content: space-between; border-radius: 10px; background: linear-gradient(160deg, #FBF7EC, #EFE5CF); box-shadow: 0 30px 50px -18px rgba(60,34,6,.55), 0 4px 10px rgba(60,34,6,.18)"
+                >
+                  <span style="display: block; font-family: 'Newsreader Variable', Georgia, serif; font-size: 34px; line-height: 1.04; font-weight: 500; letter-spacing: -0.02em; color: #10241D; text-wrap: balance">
+                    {c.idee}
+                  </span>
+                  <svg aria-hidden="true" width="26" height="26" viewBox="0 0 30 30">
+                    <rect x="2" y="2" width="26" height="5" rx="1.5" fill="#1F5143"></rect>
+                    <rect x="2" y="9" width="26" height="5" rx="1.5" fill="#9A5B13"></rect>
+                    <rect x="2" y="16" width="26" height="5" rx="1.5" fill="#2E7473"></rect>
+                    <rect x="2" y="23" width="26" height="5" rx="1.5" fill="#5B7A69"></rect>
+                  </svg>
+                </span>
+                <span
+                  class="face"
+                  style="position: absolute; inset: 0; box-sizing: border-box; padding: 26px 24px; display: flex; flex-direction: column; gap: 12px; border-radius: 10px; background: linear-gradient(160deg, #1C4A3C, #10302600), #123A2F; color: #F3ECDD; transform: rotateY(180deg); box-shadow: 0 30px 50px -18px rgba(60,34,6,.6)"
+                >
+                  <span style="display: block; font-family: 'Newsreader Variable', Georgia, serif; font-size: 38px; line-height: 1; font-weight: 500; letter-spacing: -0.02em; color: #F0C277">
+                    {c.verdict}
+                  </span>
+                  <span style="display: block; font-size: 18px; line-height: 1.42">{c.detail}</span>
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div style="text-align: center; position: relative; z-index: 2">
+          <a href={withBase('/idees-recues/')} class="lien-profond lien-profond-sombre" style="margin-top: 0">
+            Voir les 9 idées reçues sourcées
+          </a>
+        </div>
+      </section>
+
+      <!-- SECTION 6 : SURVOL NOCTURNE 3D + RECHERCHE SUR LES 52 FAQ -->
+      <section
+        id="question"
+        class="fin"
+        style="position: relative; height: 960px; overflow: hidden; background: radial-gradient(90% 60% at 60% 62%, #1A4335 0%, #102C23 52%, #0A1C16 100%)"
+      >
+        <img class="affiche aff-nuit" src={withBase('/atlas3d/1ab2a379b2199efc8b40e886cb53e97e.webp')} alt="" loading="lazy" />
+        <canvas
+          id="atlas-nuit"
+          role="img"
+          aria-label="Survol de nuit de l’Europe : les vraies lumières des villes"
+          style="position: absolute; inset: 0; width: 100%; height: 100%"
+        ></canvas>
+
+        <div class="marge" style="position: relative; z-index: 2; padding: 92px 56px 0; max-width: 860px">
+          <h2
+            class="grand"
+            style="margin: 0; font-family: 'Newsreader Variable', Georgia, serif; font-weight: 500; font-size: clamp(52px, 6.4vw, 124px); line-height: 0.94; letter-spacing: -0.035em; color: #F7F1E4"
+          >
+            Une question&nbsp;?
+          </h2>
+
+          <label
+            style="margin-top: 32px; display: flex; align-items: center; gap: 16px; box-sizing: border-box; width: 100%; min-height: 72px; padding: 0 24px; border-radius: 8px; background: #F3ECDD; color: #10241D; box-shadow: 0 24px 60px -20px rgba(0,0,0,.7)"
+            class="cherche"
+          >
+            <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#123A2F" stroke-width="2.2" stroke-linecap="round" style="flex: none">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20.5 20.5-4.3-4.3"></path>
+            </svg>
+            <input
+              id="nuit-search-input"
+              type="search"
+              autocomplete="off"
+              aria-label="Posez votre question dans les 52 fiches vérifiées"
+              placeholder="Et ma nationalité ? veto ? budget ? SAFE ? Draghi ?"
+              style="flex: 1; min-width: 0; height: 60px; border: 0; background: none; outline-offset: -4px; font-size: 21px"
+            />
+          </label>
+
+          <div
+            id="nuit-answer-box"
+            class="reponse"
+            aria-live="polite"
+            hidden
+            style="margin-top: 12px; padding: 24px 28px 26px; border-radius: 8px; background: linear-gradient(170deg, #FBF7EC, #EFE5CF); color: #10241D; box-shadow: 0 40px 70px -28px rgba(0,0,0,.8)"
+          >
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px">
+              <span id="nuit-answer-badge" class="badge-ep badge-fait">Fait établi</span>
+              <span id="nuit-answer-source" style="font-size: 13px; color: #4B5A51"></span>
+            </div>
+            <p id="nuit-answer-q" style="margin: 0; font-family: 'Newsreader Variable', Georgia, serif; font-size: 30px; line-height: 1.12; font-weight: 500; letter-spacing: -0.02em"></p>
+            <p id="nuit-answer-r" style="margin: 10px 0 0; font-size: 19px; line-height: 1.45; color: #2B3D34"></p>
+            <div style="margin-top: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+              <a id="nuit-answer-link" href={withBase('/faq/')} style="font-size: 15px; font-weight: 700; color: #1F5143; text-decoration: underline">
+                Lire la fiche complète
+              </a>
+              <a href={withBase('/faq/')} style="font-size: 14px; color: #4B5A51; text-decoration: underline">
+                Toutes les 52 questions
+              </a>
+            </div>
+            <div id="nuit-other-results" style="margin-top: 10px; border-top: 1px solid rgba(16,36,29,.14); padding-top: 8px"></div>
+          </div>
+
+          <div id="nuit-suggestions" style="margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px">
+            {IDEES.map((i) => (
+              <button
+                type="button"
+                data-nuit-idea={i.q}
+                style="min-height: 44px; padding: 0; border: 0; background: none; font-size: 18px; font-weight: 500; text-decoration: underline; text-decoration-color: rgba(229,178,93,.7); text-underline-offset: 6px; color: #F3ECDD; cursor: pointer"
+              >
+                {i.nom}
+              </button>
+            ))}
+            <a href={withBase('/faq/')} style="min-height: 44px; display: inline-flex; align-items: center; font-size: 17px; color: #E5B25D; font-weight: 600">
+              Voir les 52 fiches
+            </a>
+          </div>
+        </div>
+
+        <footer
+          class="marge"
+          style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 52px 56px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 28px; font-size: 14px; color: #D5DDD2; background: linear-gradient(rgba(10,28,22,0), rgba(10,28,22,.94) 65%)"
+        >
+          <div>
+            <div>Site indépendant, sans lien avec l’Union européenne · Vérifié au {LAST_VERIFIED_DATE}.</div>
+            <div style="font-size: 12.5px; color: #A6B6AD; margin-top: 2px">
+              Relief et lumières : NASA. Régions statistiques et frontières : Eurostat, © EuroGeographics.
+            </div>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 18px">
+            <a href={withBase('/histoire/')}>Histoire</a>
+            <a href={withBase('/sources/')}>Sources</a>
+            <a href={withBase('/mentions-legales/')}>Mentions légales</a>
+            <a href={withBase('/confidentialite/')}>Confidentialité (zéro traceur)</a>
+          </div>
+        </footer>
+      </section>
     </div>
-  </section>
-</BaseLayout>
+
+    <script>
+      import { initAtlas3DHome } from '../scripts/atlas3d-home';
+      import { withBase } from '../utils/labels';
+
+      initAtlas3DHome({
+        reliefUrl: withBase('/atlas3d/a7c4ed9f2a7ecfb4c014be32c7b77475.webp'),
+        nuitUrl: withBase('/atlas3d/efa2bf6711c7b2bb62b2ad5f977d7755.webp'),
+        faqBaseUrl: withBase('/faq/'),
+      });
+    </script>
+  </body>
+</html>
