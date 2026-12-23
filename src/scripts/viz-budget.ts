@@ -1,8 +1,6 @@
-import * as d3 from 'd3';
+import { select } from 'd3-selection';
+import { scaleLinear } from 'd3-scale';
 import { BUDGET_DATA } from '../data/budgets';
-
-// Garantit que d3-transition n'est pas tree-shaké par Vite/Rollup
-void d3.transition;
 
 export function initBudgetChart(root: HTMLElement): void {
   const host = root.querySelector<HTMLDivElement>('[data-budget-host]');
@@ -17,7 +15,6 @@ export function initBudgetChart(root: HTMLElement): void {
 
   let scaleMode: 'all' | 'eu' = 'all';
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const duration = prefersReducedMotion ? 0 : 260;
 
   function render() {
     const items = scaleMode === 'all' ? BUDGET_DATA : BUDGET_DATA.filter((d) => d.group === 'eu');
@@ -37,10 +34,9 @@ export function initBudgetChart(root: HTMLElement): void {
     const height = margin.top + innerH + margin.bottom;
     const innerW = Math.max(width - margin.left - margin.right, 100);
 
-    d3.select(host).selectAll('svg').remove();
+    select(host).selectAll('svg').remove();
 
-    const svg = d3
-      .select(host)
+    const svg = select(host)
       .append('svg')
       .attr('viewBox', `0 0 ${width} ${height}`)
       .attr('width', '100%')
@@ -53,7 +49,7 @@ export function initBudgetChart(root: HTMLElement): void {
           : 'Comparaison détaillée du budget européen 2021-2027 et des propositions 2028-2034 en pourcentage du RNB'
       );
 
-    const x = d3.scaleLinear().domain([0, maxVal]).range([0, innerW]);
+    const x = scaleLinear().domain([0, maxVal]).range([0, innerW]);
     const g = svg.append('g').attr('transform', `translate(${margin.left}, ${margin.top})`);
 
     const ticks = x.ticks(scaleMode === 'all' ? 5 : 5);
@@ -113,12 +109,12 @@ export function initBudgetChart(root: HTMLElement): void {
         .attr('x', 0)
         .attr('y', y)
         .attr('height', barH)
-        .attr('rx', 6)
+        .attr('rx', 4)
         .attr('fill', item.color)
-        .attr('width', duration > 0 ? 0 : targetW);
+        .attr('width', targetW);
 
-      if (duration > 0) {
-        bar.transition(d3.transition().duration(duration)).attr('width', targetW);
+      if (!prefersReducedMotion) {
+        bar.style('transform-origin', '0 0').style('transition', 'width 220ms cubic-bezier(0.23, 1, 0.32, 1)');
       }
 
       bar

@@ -1,6 +1,5 @@
-import * as d3 from 'd3';
-
-void d3.transition;
+import { select } from 'd3-selection';
+import { scaleLinear } from 'd3-scale';
 
 export interface SafeLoanItem {
   label: string;
@@ -25,7 +24,6 @@ export function initSafeChart(root: HTMLElement): void {
   if (!host) return;
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const duration = prefersReducedMotion ? 0 : 240;
 
   function render() {
     const width = Math.max(host.clientWidth || 580, 300);
@@ -37,10 +35,9 @@ export function initSafeChart(root: HTMLElement): void {
     const height = margin.top + innerH + margin.bottom;
     const innerW = Math.max(width - margin.left - margin.right, 100);
 
-    d3.select(host).selectAll('svg').remove();
+    select(host).selectAll('svg').remove();
 
-    const svg = d3
-      .select(host)
+    const svg = select(host)
       .append('svg')
       .attr('viewBox', `0 0 ${width} ${height}`)
       .attr('width', '100%')
@@ -48,7 +45,7 @@ export function initSafeChart(root: HTMLElement): void {
       .attr('role', 'img')
       .attr('aria-label', 'Répartition indicative des 150 milliards d’euros de prêts européens SAFE entre Pologne, Roumanie, France et 16 autres États');
 
-    const x = d3.scaleLinear().domain([0, 90]).range([0, innerW]);
+    const x = scaleLinear().domain([0, 90]).range([0, innerW]);
     const g = svg.append('g').attr('transform', `translate(${margin.left}, ${margin.top})`);
 
     const ticks = [0, 25, 50, 75];
@@ -100,12 +97,12 @@ export function initSafeChart(root: HTMLElement): void {
         .attr('x', 0)
         .attr('y', y)
         .attr('height', barH)
-        .attr('rx', 5)
+        .attr('rx', 4)
         .attr('fill', item.color)
-        .attr('width', duration > 0 ? 0 : targetW);
+        .attr('width', targetW);
 
-      if (duration > 0) {
-        rect.transition(d3.transition().duration(duration)).attr('width', targetW);
+      if (!prefersReducedMotion) {
+        rect.style('transition', 'width 220ms cubic-bezier(0.23, 1, 0.32, 1)');
       }
 
       rect.append('title').text(`${item.label} : ${item.amount.toFixed(2).replace('.', ',')} Md€ — ${item.note}`);

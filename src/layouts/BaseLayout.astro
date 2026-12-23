@@ -61,38 +61,38 @@ function isActive(href: string): boolean {
   <body>
     <a href="#main-content" class="skip-link">Aller au contenu principal</a>
 
-    <!-- Bandeau discret d'indépendance (conformité accord JOUE C 271/04) -->
-    <div class="bg-surface-soft border-b border-border text-xs text-ink-muted">
+    <!-- Bandeau discret d'indépendance unifié avec l'Atlas 3D -->
+    <div class="bg-[#091A15] border-b border-[#1D3E33] text-xs text-[#BFD0C7]">
       <div class="container-atlas py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <span>
           Guide indépendant et sourcé — sans lien avec les institutions de l’Union européenne.
         </span>
-        <span class="text-ink-subtle">Données vérifiées au {LAST_VERIFIED_DATE}</span>
+        <span class="text-[#8DA59A]">Données vérifiées au {LAST_VERIFIED_DATE}</span>
       </div>
     </div>
 
-    <header class="bg-surface border-b border-border sticky top-0 z-40">
+    <header class="bg-[#0D231C] text-[#F3ECDD] border-b border-[#1E4237] sticky top-0 z-40">
       <div class="container-atlas py-3 flex items-center justify-between gap-3">
-        <!-- Logo Atlas civique : motif des 4 niveaux territoriaux (aucune étoile officielle UE) -->
-        <a href={withBase('/')} class="flex items-center gap-3 shrink-0 group min-h-[44px]" aria-label="Atlas civique — retour à l’accueil">
+        <!-- Logo Atlas civique identique à la home 3D -->
+        <a href={withBase('/')} class="flex items-center gap-3 shrink-0 group min-h-[44px]" aria-label="Atlas civique — retour à l’accueil 3D">
           <svg
-            width="30"
-            height="30"
+            width="28"
+            height="28"
             viewBox="0 0 30 30"
             fill="none"
             aria-hidden="true"
             class="shrink-0"
           >
-            <rect x="2" y="2" width="26" height="5" rx="1.5" fill="#1F5143" />
-            <rect x="2" y="9" width="26" height="5" rx="1.5" fill="#9A5B13" />
-            <rect x="2" y="16" width="26" height="5" rx="1.5" fill="#2E7473" />
-            <rect x="2" y="23" width="26" height="5" rx="1.5" fill="#5B7A69" />
+            <rect x="2" y="2" width="26" height="5" rx="1.5" fill="#9FD3BE" />
+            <rect x="2" y="9" width="26" height="5" rx="1.5" fill="#E5B25D" />
+            <rect x="2" y="16" width="26" height="5" rx="1.5" fill="#3F9B8E" />
+            <rect x="2" y="23" width="26" height="5" rx="1.5" fill="#6E8F7D" />
           </svg>
           <span class="leading-tight">
-            <span class="block font-editorial font-semibold text-lg text-ink group-hover:text-forest transition-colors">
+            <span class="block font-editorial font-semibold text-lg text-[#F7F1E4] group-hover:text-[#E5B25D] transition-colors">
               Atlas civique
             </span>
-            <span class="block text-xs text-ink-muted">Comprendre l’Europe fédérale</span>
+            <span class="block text-xs text-[#A9BEB4]">Comprendre l’Europe fédérale</span>
           </span>
         </a>
 
@@ -102,10 +102,10 @@ function isActive(href: string): boolean {
             <a
               href={item.href}
               aria-current={isActive(item.href) ? 'page' : undefined}
-              class={`px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
+              class={`px-3 py-2 rounded-md text-sm font-medium whitespace-nowrap transition-colors ${
                 isActive(item.href)
-                  ? 'bg-forest-tint text-forest font-semibold'
-                  : 'text-ink-muted hover:text-ink hover:bg-surface-soft'
+                  ? 'bg-[#193B30] text-[#E5B25D] font-semibold'
+                  : 'text-[#DCE6DF] hover:text-[#E5B25D] hover:bg-[#15332A]'
               }`}
             >
               {item.label}
@@ -118,10 +118,10 @@ function isActive(href: string): boolean {
           <button
             type="button"
             data-open-search
-            class="min-h-[44px] min-w-[44px] px-3 rounded-lg border border-border-strong bg-paper hover:border-forest hover:bg-forest-tint/50 text-sm font-medium text-ink flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            class="min-h-[40px] min-w-[40px] px-3 rounded-md border border-[#2B584A] bg-[#133027] hover:border-[#E5B25D] hover:text-[#E5B25D] text-sm font-medium text-[#F3ECDD] flex items-center justify-center gap-2 transition-colors cursor-pointer"
             aria-label="Rechercher dans le guide (raccourci / ou Ctrl+K)"
           >
-            <svg class="w-4 h-4 text-forest" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <svg class="w-4 h-4 text-[#E5B25D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <circle cx="11" cy="11" r="8"></circle>
               <path d="m21 21-4.3-4.3"></path>
             </svg>
@@ -131,7 +131,7 @@ function isActive(href: string): boolean {
           <button
             type="button"
             id="mobile-menu-toggle"
-            class="lg:hidden min-h-[44px] min-w-[44px] px-2.5 rounded-lg border border-border-strong bg-surface text-ink flex items-center justify-center cursor-pointer"
+            class="lg:hidden min-h-[40px] min-w-[40px] px-2.5 rounded-md border border-[#2B584A] bg-[#133027] text-[#F3ECDD] flex items-center justify-center cursor-pointer"
             aria-expanded="false"
             aria-controls="mobile-nav-panel"
             aria-label="Ouvrir le menu de navigation"
@@ -148,17 +148,17 @@ function isActive(href: string): boolean {
         id="mobile-nav-panel"
         aria-label="Navigation principale mobile"
         hidden
-        class="lg:hidden border-t border-border bg-surface"
+        class="lg:hidden border-t border-[#1E4237] bg-[#0D231C]"
       >
         <div class="container-atlas py-3 grid grid-cols-1 sm:grid-cols-2 gap-1">
           {navItems.map((item) => (
             <a
               href={item.href}
               aria-current={isActive(item.href) ? 'page' : undefined}
-              class={`min-h-[44px] px-3 py-2.5 rounded-lg text-sm font-medium flex items-center ${
+              class={`min-h-[44px] px-3 py-2.5 rounded-md text-sm font-medium flex items-center ${
                 isActive(item.href)
-                  ? 'bg-forest-tint text-forest font-semibold'
-                  : 'text-ink hover:bg-surface-soft'
+                  ? 'bg-[#193B30] text-[#E5B25D] font-semibold'
+                  : 'text-[#F3ECDD] hover:bg-[#15332A]'
               }`}
             >
               {item.label}
@@ -169,7 +169,7 @@ function isActive(href: string): boolean {
       <div
         id="reading-progress"
         aria-hidden="true"
-        class="h-[2px] w-full bg-forest origin-left"
+        class="h-[2px] w-full bg-[#E5B25D] origin-left"
         style="transform: scaleX(0);"
       ></div>
     </header>
@@ -218,7 +218,7 @@ function isActive(href: string): boolean {
     <SearchModal />
 
     <script>
-      import { initAtlasMotion } from '../scripts/motion-enhancements';
+      import { initEditorialMotion } from '../scripts/editorial-motion';
 
       const toggle = document.getElementById('mobile-menu-toggle');
       const panel = document.getElementById('mobile-nav-panel');
@@ -230,7 +230,7 @@ function isActive(href: string): boolean {
         toggle.setAttribute('aria-label', isHidden ? 'Fermer le menu de navigation' : 'Ouvrir le menu de navigation');
       });
 
-      initAtlasMotion();
+      initEditorialMotion();
     </script>
   </body>
 </html>

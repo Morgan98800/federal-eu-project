@@ -1,3 +1,4 @@
+import Lenis from 'lenis';
 import { searchHybrid, badgeClass } from './search';
 
 interface Atlas3DHandle {
@@ -31,12 +32,82 @@ const CONTRE_TEXTS = [
   'Les pays qui versent le plus craignent de payer encore davantage.',
 ];
 
+const CHIP_DETAILS: Record<string, { titre: string; actuel: string; federal: string; article: string }> = {
+  'sujet-monnaie': {
+    titre: 'Monnaie (zone euro)',
+    actuel: 'Déjà gérée au niveau européen par la BCE indépendante (21 pays depuis janvier 2026).',
+    federal: 'Reste au niveau fédéral européen.',
+    article: 'Art. 3 TFUE',
+  },
+  'sujet-commerce': {
+    titre: 'Commerce extérieur & douanes',
+    actuel: 'Compétence exclusive de l’UE : elle négocie seule les accords commerciaux.',
+    federal: 'Reste une compétence fédérale exclusive.',
+    article: 'Art. 3 TFUE',
+  },
+  'sujet-armee': {
+    titre: 'Armée & défense',
+    actuel: '27 armées nationales, vote à l’unanimité. Prêts SAFE (150 Md€) pour achats en commun.',
+    federal: 'Proposition fédérale : défense intégrée et fin du droit de veto (fortement débattu).',
+    article: 'Art. 31 & 42(7) TUE',
+  },
+  'sujet-diplomatie': {
+    titre: 'Politique étrangère',
+    actuel: 'Chaque État garde sa diplomatie et peut bloquer une sanction par son veto.',
+    federal: 'Proposition fédérale : diplomatie commune décidée à la majorité qualifiée.',
+    article: 'Art. 31 TUE',
+  },
+  'sujet-impots': {
+    titre: 'Impôts nationaux',
+    actuel: 'Chaque pays fixe librement ses impôts (toute harmonisation exige l’unanimité).',
+    federal: 'Les États et régions conservent leurs propres impôts nationaux et locaux.',
+    article: 'Art. 113 TFUE',
+  },
+  'sujet-impots2': {
+    titre: 'Budget UE & ressources propres',
+    actuel: 'Limité à ~1,13 % du RNB et bloqué par l’unanimité (accord 2028–2034 reporté à jan. 2027).',
+    federal: 'Proposition fédérale : ressources propres directes votées en codécision sans veto.',
+    article: 'Art. 311–312 TFUE',
+  },
+  'sujet-ecole': {
+    titre: 'Écoles & universités',
+    actuel: 'Décidées par les États, régions et communes. L’UE soutient seulement Erasmus+.',
+    federal: 'Ne bouge pas : l’éducation reste aux États, régions et communes.',
+    article: 'Art. 6 TFUE',
+  },
+  'sujet-retraites': {
+    titre: 'Retraites & protection sociale',
+    actuel: 'Chaque pays fixe son âge de départ, ses cotisations et ses prestations.',
+    federal: 'Ne bouge pas : la protection sociale reste nationale dans les projets fédéraux.',
+    article: 'Art. 153 TFUE',
+  },
+};
+
+const RISING_CHIPS = new Set(['sujet-armee', 'sujet-diplomatie', 'sujet-impots2']);
+
 export function initAtlas3DHome(config: { reliefUrl: string; nuitUrl: string; faqBaseUrl: string }): void {
   const byId = <T extends HTMLElement = HTMLElement>(id: string): T | null =>
     document.getElementById(id) as T | null;
 
   const racine = byId('atlas-racine');
   if (!racine) return;
+
+  // 0) Smooth scroll Lenis (lisse la molette par crans sur desktop pour déplier la 3D sans à-coups)
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(pointer: fine)').matches;
+  let lenis: Lenis | null = null;
+  if (!reducedMotion && finePointer) {
+    lenis = new Lenis({
+      duration: 1.05,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+    });
+    const raf = (time: number) => {
+      lenis?.raf(time);
+      requestAnimationFrame(raf);
+    };
+    requestAnimationFrame(raf);
+  }
 
   const refs = {
     racine,
@@ -75,6 +146,7 @@ export function initAtlas3DHome(config: { reliefUrl: string; nuitUrl: string; fa
 
   let handle: Atlas3DHandle | null = null;
   let fed = false;
+  let activeChipId: string | null = null;
 
   // 1) Monter le moteur Three.js (atlas3d.js)
   let attempts = 0;
@@ -112,10 +184,46 @@ export function initAtlas3DHome(config: { reliefUrl: string; nuitUrl: string; fa
 
   boot();
 
-  // 2) Bascule Aujourd'hui / Europe fédérale (#decide)
+  // 2) Bascule Aujourd'hui / Europe fédérale + puces cliquables (#decide)
   const btnActuel = byId<HTMLButtonElement>('btn-mode-actuel');
   const btnFederal = byId<HTMLButtonElement>('btn-mode-federal');
   const legendeEl = byId('decide-legende');
+  const chipTitleEl = byId('decide-chip-title');
+  const chipArticleEl = byId('decide-chip-article');
+  const chipEls = Array.from(document.querySelectorAll<HTMLElement>('.puce'));
+
+  function refreshLegend() {
+    if (activeChipId && CHIP_DETAILS[activeChipId]) {
+      const info = CHIP_DETAILS[activeChipId];
+      if (chipTitleEl) {
+        chipTitleEl.hidden = false;
+        chipTitleEl.textContent = info.titre;
+      }
+      if (chipArticleEl) {
+        chipArticleEl.hidden = false;
+        chipArticleEl.textContent = info.article;
+      }
+      if (legendeEl) {
+        legendeEl.textContent = fed ? info.federal : info.actuel;
+      }
+    } else {
+      if (chipTitleEl) chipTitleEl.hidden = true;
+      if (chipArticleEl) chipArticleEl.hidden = true;
+      if (legendeEl) {
+        legendeEl.textContent = fed
+          ? 'Ce que proposent les fédéralistes : une armée, une diplomatie et un budget communs. L’école et les retraites ne bougent pas.'
+          : 'Vingt-sept pays, vingt-sept armées. L’Europe, elle, gère déjà l’euro et le commerce.';
+      }
+    }
+
+    // Atténue les puces immobiles en mode fédéral pour faire ressortir immédiatement ce qui change
+    chipEls.forEach((el) => {
+      const isSelected = el.id === activeChipId;
+      const isRising = RISING_CHIPS.has(el.id);
+      el.classList.toggle('puce-active', isSelected);
+      el.classList.toggle('puce-attenuated', fed && !isRising && !isSelected);
+    });
+  }
 
   function setMode(nextFed: boolean) {
     fed = nextFed;
@@ -127,16 +235,28 @@ export function initAtlas3DHome(config: { reliefUrl: string; nuitUrl: string; fa
       btnFederal.style.background = fed ? '#E5B25D' : 'transparent';
       btnFederal.style.color = fed ? '#10241D' : '#F3ECDD';
     }
-    if (legendeEl) {
-      legendeEl.textContent = fed
-        ? 'Ce que proposent les fédéralistes : une armée et une diplomatie communes. L’école et les retraites ne bougent pas.'
-        : 'Vingt-sept pays, vingt-sept armées. L’Europe, elle, gère l’euro et le commerce.';
-    }
+    refreshLegend();
     if (handle) handle.mode(fed);
   }
 
   btnActuel?.addEventListener('click', () => setMode(false));
   btnFederal?.addEventListener('click', () => setMode(true));
+
+  chipEls.forEach((chip) => {
+    chip.setAttribute('role', 'button');
+    chip.setAttribute('tabindex', '0');
+    const selectChip = () => {
+      activeChipId = activeChipId === chip.id ? null : chip.id;
+      refreshLegend();
+    };
+    chip.addEventListener('click', selectChip);
+    chip.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        selectChip();
+      }
+    });
+  });
 
   // 3) Balance 3D en laiton (#peser)
   const poidsState: Record<string, boolean> = {};
@@ -252,7 +372,6 @@ export function initAtlas3DHome(config: { reliefUrl: string; nuitUrl: string; fa
 
       suggestionsBox.hidden = true;
       answerBox.hidden = false;
-      // Re-déclenche l'animation 3D de dépliage uniquement quand la question change
       if (answerQ.textContent !== top.title) {
         answerBox.classList.remove('reponse');
         void answerBox.offsetWidth;
@@ -284,7 +403,7 @@ export function initAtlas3DHome(config: { reliefUrl: string; nuitUrl: string; fa
         }
       }
     } catch {
-      // Silencieux si l'index tarde à charger
+      // Fallback silencieux
     }
   }
 
@@ -304,7 +423,6 @@ export function initAtlas3DHome(config: { reliefUrl: string; nuitUrl: string; fa
     });
   });
 
-  // Focus auto sur le champ de recherche quand on clique "Posez votre question" dans le hero
   byId('hero-jump-question')?.addEventListener('click', () => {
     window.setTimeout(() => searchInput?.focus(), 420);
   });

@@ -1,6 +1,5 @@
-import * as d3 from 'd3';
-
-void d3.transition;
+import { select } from 'd3-selection';
+import { scaleLinear } from 'd3-scale';
 
 export interface OpinionPoint {
   id: string;
@@ -35,8 +34,6 @@ export function initOpinionChart(root: HTMLElement): void {
   if (!host) return;
 
   let activeFilter: 'all' | 'eb' | 'pe-ecfr' = 'all';
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const duration = prefersReducedMotion ? 0 : 180;
 
   function syncTable() {
     tableRows.forEach((tr) => {
@@ -54,10 +51,9 @@ export function initOpinionChart(root: HTMLElement): void {
     const height = margin.top + innerH + margin.bottom;
     const innerW = Math.max(width - margin.left - margin.right, 90);
 
-    d3.select(host).selectAll('svg').remove();
+    select(host).selectAll('svg').remove();
 
-    const svg = d3
-      .select(host)
+    const svg = select(host)
       .append('svg')
       .attr('viewBox', `0 0 ${width} ${height}`)
       .attr('width', '100%')
@@ -65,7 +61,7 @@ export function initOpinionChart(root: HTMLElement): void {
       .attr('role', 'img')
       .attr('aria-label', 'Graphique des indicateurs d’opinion publique européenne en 2026');
 
-    const x = d3.scaleLinear().domain([0, 100]).range([0, innerW]);
+    const x = scaleLinear().domain([0, 100]).range([0, innerW]);
     const g = svg.append('g').attr('transform', `translate(${margin.left}, ${margin.top})`);
 
     // Repère 50 % + grille
@@ -100,43 +96,32 @@ export function initOpinionChart(root: HTMLElement): void {
         .text(isNarrow && item.label.length > 26 ? item.label.slice(0, 25) + '…' : item.label);
 
       // Ligne lollipop
-      const line = g
-        .append('line')
+      g.append('line')
         .attr('x1', 0)
         .attr('y1', cy)
         .attr('y2', cy)
+        .attr('x2', x(item.value))
         .attr('stroke', item.color)
         .attr('stroke-width', 3)
-        .attr('stroke-linecap', 'round')
-        .attr('x2', duration > 0 ? 0 : x(item.value));
+        .attr('stroke-linecap', 'round');
 
       // Point final
       const dot = g
         .append('circle')
         .attr('cy', cy)
-        .attr('r', 6)
-        .attr('fill', item.color)
-        .attr('cx', duration > 0 ? 0 : x(item.value));
-
-      if (duration > 0) {
-        line.transition(d3.transition().duration(duration)).attr('x2', x(item.value));
-        dot.transition(d3.transition().duration(duration)).attr('cx', x(item.value));
-      }
+        .attr('cx', x(item.value))
+        .attr('r', 5.5)
+        .attr('fill', item.color);
 
       dot.append('title').text(`${item.label} : ${item.value} % (${item.source}, ${item.date})`);
 
-      const label = g
-        .append('text')
-        .attr('x', duration > 0 ? 12 : x(item.value) + 12)
+      g.append('text')
+        .attr('x', x(item.value) + 12)
         .attr('y', cy + 4)
         .attr('fill', '#17201C')
         .attr('font-size', '12.5px')
         .attr('font-weight', 700)
         .text(`${item.value} %`);
-
-      if (duration > 0) {
-        label.transition(d3.transition().duration(duration)).attr('x', x(item.value) + 12);
-      }
     });
   }
 

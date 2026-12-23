@@ -1,8 +1,5 @@
-import * as d3 from 'd3';
+import { select } from 'd3-selection';
 import { COMPETENCES_DATA, LEVELS, type CompetenceRow, type TerritoryLevel } from '../data/competences';
-
-// Garantit que d3-transition n'est pas tree-shaké par Vite/Rollup
-void d3.transition;
 
 const LEVEL_COLORS_ACTUEL: Record<TerritoryLevel, string> = {
   commune: '#5B7A69',
@@ -43,7 +40,6 @@ export function initCompetencesMatrix(root: HTMLElement): void {
   let selectedId: string = COMPETENCES_DATA[10]?.id ?? COMPETENCES_DATA[0].id; // Défense par défaut
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const duration = prefersReducedMotion ? 0 : 220;
 
   function renderDetail(row: CompetenceRow) {
     if (detailTitle) detailTitle.textContent = row.domaine;
@@ -82,10 +78,9 @@ export function initCompetencesMatrix(root: HTMLElement): void {
     const colW = Math.max((gridW - gap * (LEVELS.length - 1)) / LEVELS.length, 30);
     const height = headerH + rows.length * rowH + 10;
 
-    d3.select(chartHost).selectAll('svg').remove();
+    select(chartHost).selectAll('svg').remove();
 
-    const svg = d3
-      .select(chartHost)
+    const svg = select(chartHost)
       .append('svg')
       .attr('viewBox', `0 0 ${width} ${height}`)
       .attr('width', '100%')
@@ -199,14 +194,15 @@ export function initCompetencesMatrix(root: HTMLElement): void {
           .attr('y', 5)
           .attr('width', colW)
           .attr('height', rowH - 13)
-          .attr('rx', 5)
+          .attr('rx', 4)
           .attr('fill', active ? (isShared ? `${palette[lvl.id]}CC` : palette[lvl.id]) : '#EFEFEA')
           .attr('stroke', changedCell ? '#9A5B13' : active ? palette[lvl.id] : '#E1E4DE')
           .attr('stroke-width', changedCell ? 1.6 : 1)
-          .attr('stroke-dasharray', !active && changedCell ? '3,2' : null);
+          .attr('stroke-dasharray', !active && changedCell ? '3,2' : null)
+          .attr('opacity', active ? 1 : 0.72);
 
-        if (duration > 0) {
-          rect.attr('opacity', 0.45).transition(d3.transition().duration(duration)).attr('opacity', active ? 1 : 0.7);
+        if (!prefersReducedMotion) {
+          rect.style('transition', 'opacity 180ms cubic-bezier(0.23, 1, 0.32, 1)');
         }
 
         if (active) {

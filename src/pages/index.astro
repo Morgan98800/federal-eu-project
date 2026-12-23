@@ -184,18 +184,41 @@ const jsonLd = {
         top: 0;
         visibility: hidden;
         white-space: nowrap;
-        padding: 5px 10px 6px;
-        border-radius: 3px;
-        background: #f3ecdd;
-        color: #10241d;
-        font-size: 15px;
+        padding: 6px 11px 7px;
+        border-radius: 4px;
+        border: 1px solid rgba(13, 35, 28, 0.35);
+        background: #f5efe1;
+        color: #0e221b;
+        font-size: 14.5px;
         line-height: 1.2;
         font-weight: 600;
-        box-shadow: 0 6px 16px rgba(4, 14, 10, 0.45);
-        transition: background-color 0.5s;
+        box-shadow: 0 8px 20px rgba(4, 14, 10, 0.55);
+        pointer-events: auto;
+        cursor: pointer;
+        transition: background-color 220ms cubic-bezier(0.23, 1, 0.32, 1), opacity 240ms ease, transform 140ms cubic-bezier(0.23, 1, 0.32, 1), border-color 200ms ease;
+      }
+      .puce:hover {
+        border-color: #e5b25d;
       }
       .puce[data-monte='1'] {
         background: #e9b55b;
+        border-color: #7c4d08;
+      }
+      .puce-active {
+        outline: 2px solid #e5b25d;
+        outline-offset: 2px;
+      }
+      .puce-attenuated {
+        opacity: 0.55;
+      }
+      .panneau-scrim {
+        padding: 20px 22px 22px;
+        border-radius: 8px;
+        background: rgba(9, 25, 19, 0.8);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(243, 236, 221, 0.16);
+        box-shadow: 0 24px 56px -18px rgba(0, 0, 0, 0.65);
       }
       .etage {
         position: absolute;
@@ -299,8 +322,8 @@ const jsonLd = {
         align-items: center;
         font-size: 12px;
         font-weight: 700;
-        padding: 4px 10px;
-        border-radius: 999px;
+        padding: 4px 9px;
+        border-radius: 4px;
       }
       .badge-fait {
         background: #e6f3ee;
@@ -327,13 +350,17 @@ const jsonLd = {
         color: #10241d;
       }
       .pill-nav {
-        padding: 6px 14px;
-        border-radius: 999px;
-        border: 1px solid rgba(243, 236, 221, 0.32);
-        background: rgba(13, 35, 28, 0.45);
-        font-size: 15px;
+        padding: 6px 12px;
+        border-radius: 4px;
+        border: 1px solid rgba(243, 236, 221, 0.28);
+        background: rgba(13, 35, 28, 0.52);
+        font-size: 14.5px;
         font-weight: 600;
         text-decoration: none;
+        transition: border-color 160ms cubic-bezier(0.23, 1, 0.32, 1), color 160ms ease, transform 110ms ease;
+      }
+      .pill-nav:active {
+        transform: scale(0.97);
       }
       .pill-nav:hover {
         border-color: #e5b25d;
@@ -508,8 +535,8 @@ const jsonLd = {
             <span class="puce" id="sujet-commerce">Commerce</span>
             <span class="puce" id="sujet-armee">Armée</span>
             <span class="puce" id="sujet-diplomatie">Diplomatie</span>
-            <span class="puce" id="sujet-impots">Impôts</span>
-            <span class="puce" id="sujet-impots2">Impôts</span>
+            <span class="puce" id="sujet-impots">Impôts nationaux</span>
+            <span class="puce" id="sujet-impots2">Budget UE</span>
             <span class="puce" id="sujet-ecole">École</span>
             <span class="puce" id="sujet-retraites">Retraites</span>
           </div>
@@ -520,6 +547,7 @@ const jsonLd = {
             class="affiche aff-hero"
             src={withBase('/atlas3d/48a027d28dda8b3bda26095f10016c9e.webp')}
             alt=""
+            fetchpriority="high"
             style="z-index: -1"
           />
 
@@ -584,25 +612,30 @@ const jsonLd = {
         <div id="decide" style="position: relative">
           <div class="niv" id="atlas-niv" style="position: sticky; top: 0">
             <img class="affiche aff-niv" src={withBase('/atlas3d/72fae4f812944222082209e7f52807e7.webp')} alt="" loading="lazy" />
-            <h2
-              class="marge grand"
-              style="position: relative; z-index: 1; margin: 0; padding: min(9vh, 84px) 56px 0; font-family: 'Newsreader Variable', Georgia, serif; font-weight: 500; font-size: clamp(52px, 6.4vw, 124px); line-height: 0.94; letter-spacing: -0.035em; color: #F7F1E4"
-            >
-              Qui décide&nbsp;?
-            </h2>
+            <div class="marge" style="position: relative; z-index: 1; padding: min(7.5vh, 68px) 56px 0; max-width: 520px">
+              <h2
+                class="grand"
+                style="margin: 0; font-family: 'Newsreader Variable', Georgia, serif; font-weight: 500; font-size: clamp(40px, 4.6vw, 76px); line-height: 0.96; letter-spacing: -0.03em; color: #F7F1E4"
+              >
+                Qui décide&nbsp;?
+              </h2>
+              <p style="margin: 10px 0 0; font-size: 15px; color: #C5D5CD">
+                Défilez pour séparer les 4 strates · cliquez sur une compétence pour voir son article.
+              </p>
+            </div>
 
-            <div class="panneau" style="position: absolute; z-index: 3; right: 44px; top: 50%; transform: translateY(-50%); width: 326px">
+            <div class="panneau panneau-scrim" style="position: absolute; z-index: 3; right: 44px; top: 50%; transform: translateY(-50%); width: 344px">
               <div
                 class="bascule"
                 role="group"
                 aria-label="Choisir l’Europe affichée"
-                style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 8px; background: rgba(6,20,15,.62)"
+                style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 6px; background: rgba(4,14,10,.7)"
               >
                 <button
                   id="btn-mode-actuel"
                   type="button"
                   aria-pressed="true"
-                  style="min-height: 48px; padding: 0 6px; border: 0; border-radius: 5px; background: #E5B25D; color: #10241D; font-size: 16px; font-weight: 600; cursor: pointer"
+                  style="min-height: 44px; padding: 0 6px; border: 0; border-radius: 4px; background: #E5B25D; color: #10241D; font-size: 15px; font-weight: 600; cursor: pointer"
                 >
                   Aujourd’hui
                 </button>
@@ -610,17 +643,21 @@ const jsonLd = {
                   id="btn-mode-federal"
                   type="button"
                   aria-pressed="false"
-                  style="min-height: 48px; padding: 0 6px; border: 0; border-radius: 5px; background: transparent; color: #F3ECDD; font-size: 16px; font-weight: 600; cursor: pointer"
+                  style="min-height: 44px; padding: 0 6px; border: 0; border-radius: 4px; background: transparent; color: #F3ECDD; font-size: 15px; font-weight: 600; cursor: pointer"
                 >
                   Europe fédérale
                 </button>
               </div>
+              <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 16px">
+                <strong id="decide-chip-title" hidden style="font-size: 14px; color: #E5B25D"></strong>
+                <span id="decide-chip-article" hidden style="font-size: 12px; color: #A6B8AF"></span>
+              </div>
               <p
                 id="decide-legende"
                 aria-live="polite"
-                style="margin: 22px 0 0; min-height: 118px; font-family: 'Newsreader Variable', Georgia, serif; font-size: 24px; line-height: 1.28; color: #F3ECDD; text-wrap: pretty; text-shadow: 0 1px 14px rgba(6,20,15,.8)"
+                style="margin: 10px 0 0; min-height: 98px; font-family: 'Newsreader Variable', Georgia, serif; font-size: 21px; line-height: 1.32; color: #F3ECDD; text-wrap: pretty"
               >
-                Vingt-sept pays, vingt-sept armées. L’Europe, elle, gère l’euro et le commerce.
+                Vingt-sept pays, vingt-sept armées. L’Europe, elle, gère déjà l’euro et le commerce.
               </p>
               <a href={withBase('/qui-decide-quoi/')} class="lien-profond">
                 Explorer les 18 domaines (matrice D3)

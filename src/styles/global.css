@@ -196,11 +196,38 @@
   font-weight: 500;
 }
 
-/* Surface éditoriale réservée aux modules interactifs / comparatifs */
+/* Surface éditoriale sobre (coins nets 6px, loin des cartes SaaS arrondies) */
 .card-paper {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: 6px;
+}
+
+/* Numérotation éditoriale de figure (Fig. 1, Fig. 2...) */
+.fig-label {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-forest);
+  letter-spacing: 0.01em;
+  margin-right: 0.45rem;
+}
+
+/* Barre de progression CSS pure (0 Ko JS sur navigateurs modernes) */
+@keyframes reading-scale {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  #reading-progress {
+    animation: reading-scale linear both;
+    animation-timeline: scroll(root);
+  }
 }
 
 /* Séparateur éditorial fin (remplace l'abus de cartes) */
@@ -248,16 +275,16 @@
   }
 }
 
-/* Badges épistémiques (casse de phrase) */
+/* Badges épistémiques (rectangles éditoriaux nets, zéro pilule IA) */
 .badge-ep {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1;
-  padding: 0.32rem 0.58rem;
-  border-radius: 9999px;
+  padding: 0.32rem 0.55rem;
+  border-radius: 4px;
   border: 1px solid transparent;
   white-space: nowrap;
 }
@@ -284,22 +311,22 @@
 .segmented-group {
   display: inline-flex;
   padding: 3px;
-  border-radius: 10px;
+  border-radius: 6px;
   background-color: var(--color-surface-soft);
   border: 1px solid var(--color-border);
   gap: 2px;
 }
 
 .segmented-btn {
-  min-height: 38px;
-  padding: 0.4rem 0.9rem;
-  border-radius: 7px;
-  font-size: 0.85rem;
+  min-height: 36px;
+  padding: 0.38rem 0.85rem;
+  border-radius: 4px;
+  font-size: 0.84rem;
   font-weight: 600;
   color: var(--color-ink-muted);
   background: transparent;
   cursor: pointer;
-  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 120ms var(--ease-out);
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 110ms var(--ease-out);
 }
 
 .segmented-btn:active {
